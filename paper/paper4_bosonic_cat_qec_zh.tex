@@ -1,0 +1,569 @@
+\documentclass[twocolumn,10pt,a4paper]{article}
+\usepackage[margin=1.72cm,top=1.65cm,bottom=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{xeCJK}
+\setCJKmainfont[BoldFont=SimHei,ItalicFont=KaiTi]{SimSun}
+\setCJKsansfont{Microsoft YaHei}
+\setCJKmonofont{FangSong}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
+\setlength{\columnsep}{0.65cm}
+\setlength{\parskip}{0.15em}
+\renewcommand{\arraystretch}{1.10}
+
+\title{\vspace{-1.1cm}\textbf{耗散猫比特的读出投影伪影、移位 Fock 越垒收敛\\与回路级纠错基准}\\[0.35em]{\normalsize\normalfont\itshape （开源技术笔记与可复现数值基准报告）}}
+\author{碳基小模型\thanks{独立非科班发起人。本技术笔记由人类发起人“碳基小模型”主导，协同 AI 模型 Gemini Neon 与 DeepSeek-V4.1-Flash 1214 完成公式推导、主方程与 MWPM 编码仿真、绘图及文稿撰写；全部源码与数据公开共享，供量子纠错领域学者独立复核与指正。}\quad Gemini Neon\quad DeepSeek-V4.1-Flash 1214}
+\date{2026年12月21日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+由工程双光子耗散稳定的耗散猫比特随平均光子数 $\bar n=|\alpha|^2$ 呈指数级抑制逻辑比特翻转，同时仅承受随 $\bar n$ 线性增长的相位翻转速率，是实现低开销容错量子存储器的领先候选方案。然而，含噪单比特与双比特猫门（cat gate）的数值仿真极易受到两类严重伪影——读出投影伪影与基矢截断伪影——的污染，其偏差可达多个数量级，甚至彻底逆转架构设计结论。本文建立了一套统一的无伪影基准审计框架，贯穿单模 Liouvillian 主方程、绝热消去前的显式双模存储--缓冲（memory--buffer）动力学、实验室系双模保偏置 CNOT（CX）主方程，以及从零构建的回路级最小权重完美匹配（MWPM）译码器。第一，我们解析并数值剖析了含噪 $Z(\pi)$ 门与空闲演化中的四协议读出层级：原始码空间投影误将平衡态胞内激发泄漏（$\frac12 p_{\rm leak}^{\rm eq}\simeq\frac{\kappa_\phi}{8\kappa_2}+\frac{\kappa_1 n_{\rm th}}{8\bar n\kappa_2}$）计作与 $\bar n$ 无关的比特翻转平台 $g_0^{\rm raw}\simeq 0.0334\,\kappa_1/\kappa_2$（在 $\bar n=8, T=4\kappa_2^{-1}$ 处将空闲误差虚高 $3.65\times 10^4\times$，门残余增量虚高逾 $6\times 10^6\times$）；理想零差正交分量读出 $\mathrm{sgn}(\hat x)$ 受限于相干态交叠平台 $\frac12\mathrm{erfc}(\sqrt{2\bar n})$；迹归一化投影则因条件筛除了处于激发态的越垒翻转轨迹，系统性地\emph{低估}真实比特翻转 $15\%$--$57\%$。改用精确 Mirrahimi 守恒可观测量读出 $J_P=e^{\mathcal L_{\rm stab}^\dagger T_{\rm relax}}(P_L)$ 后，$\bar n=8$ 处的表观平台降至 $\le 5.4\times 10^{-12}$，方波脉冲在 $p_X$ 与 $p_Z$ 上严格优于梯形与 Hann 包络，且四类单模反绝热/DRAG 控制均保持严格的零控制极小值。第二，在绝热消去前跨越 $\eta_{\rm ad}=4\sqrt{\bar n}g_2/\kappa_b\in[0.48,2.80]$ 的显式双模存储--缓冲仿真证实，读出投影陷阱（$15$--$33\times$）与方波优于 Hann（$1.43$--$1.59\times$）在有限缓冲带宽下依然成立；精确泵浦 Kerr 束缚在 $K/\kappa_2=1$--$8$ 时令含噪比特翻转恶化 $262$--$562\times$；同时揭示了一种原点失谐缓冲交叉 Kerr 机制：在 $\chi_{ab}=2\kappa_2$ 处，经码空间频移补偿的 $\chi_{ab}(n_a-\bar n)n_b$ 将比特翻转放大 $27.5\times$，远高于未补偿 $\chi_{ab}n_a n_b$ 的 $4.2\times$。第三，针对无分裂实验室系 Guillaud--Mirrahimi CX 主方程，我们证明了宇称自适应移位 Fock 基的解析原点势垒完备性定理 $C_0(q_c,\bar n)=\|V_{q_c}^\dagger|0\rangle\|^2\ge 0.99\iff q_c\ge\bar n+3$，并在 $\bar n\in\{2,4,6,8\}$ 处验证至 $\le 1.6\%$ 收敛精度（$\bar n=8$ 从 $q_c=11\to 12$ 仅变 $0.44\%$），给出无噪 $p_X^{\rm CX}(T=\kappa_2^{-1})\simeq 0.58\,e^{-2.09\bar n}$、含噪增量 $\Delta p_X^{\rm CX}/\kappa_1\simeq 3.16\,e^{-1.98\bar n}$（对应 $1.68\times 10^5\times$ 原始投影伪影）、非绝热相位系数 $C_Z^{\rm CX}\in[0.172,0.190]$（高于渐近值 $\pi^2/64$ 达 $11\%$--$23\%$），以及 $\bar n=6$ 下 CX 方波严胜 Hann 包络 $2.23\times$（逆转原始投影的 $84\times$ 假象）。第四，将精确实验室系 CX Pauli 信道直接输入从零编写的回路级 Blossom MWPM 重复码译码器，不仅以 $4\%$ 精度独立复现了 Ruiz 等人（2025）的阈值（$2.15\times 10^{-3}$ 对比 $1/486$），而且在译码器层级直接证实原始投影伪影在 $\bar n=8, d=9$ 处将逻辑错误率虚高 $532\times$ 并逆转码距标度律。最后，在真实噪声（$n_{\rm th}=0.02, \kappa_\phi=0.25\kappa_1$）下经严格 Ruiz 校准的最小硬件开销优化表明，Virtual-$Z$+CX 架构在 $\kappa_2/\kappa_1=1.16\times 10^3$（一维重复码）与 $4.58\times 10^3$（平面 $[429,100,22]$ qLDPC 码，每逻辑比特 $7.58$ 个猫比特）即可实现 $p_L<10^{-6}$，而突破 $p_L<10^{-9}$ 需要 $d_X=1$ 码提升至 $\bar n\ge 11$--$12$，或采用 $\bar n=6$ 的 $d_X=3$ 非对称表面码。
+\end{abstract}
+
+\section{引言}
+\label{sec:intro}
+
+自主玻色量子纠错通过在超导谐振腔的稳定流形内编码逻辑量子比特，在硬件物理层直接抑制主导噪声信道~\cite{Mirrahimi2014,Leghtas2015}。在耗散猫比特（dissipative cat qubit）中，工程双光子损耗与驱动 $\kappa_2\mathcal D[a^2-\alpha^2]$ 稳定了相干态流形 $\mathrm{span}\{|\alpha\rangle,|-\alpha\rangle\}$~\cite{Mirrahimi2014,Lescanne2020,Reglade2024,Putterman2025a}。局域单光子损耗主要引起相位翻转（$Z_L$），其速率随平均光子数 $\bar n=|\alpha|^2$ 线性增长；而相空间双势阱之间的比特翻转（$X_L$）则随 $\bar n$ 呈指数级抑制。这种高度可调的噪声偏置允许将其与轻量级相位翻转外码级联——包括一维重复码~\cite{Guillaud2019,Chamberland2022,Gouzien2023,Putterman2025b}与二维局域相位翻转 LDPC 码~\cite{Ruiz2025}——有望较各向同性表面码实现一个数量级的物理比特开销缩减~\cite{Bravyi2024,Ruiz2025}。
+
+近期实验里程碑已将耗散猫比特的比特翻转寿命推至 $\bar n\sim 11$ 处超过 $10$~s~\cite{Reglade2024}，证实了在指数级抑制比特翻转的同时保持相位相干性~\cite{Putterman2025a}，并在距离 $d=5$ 的级联重复猫码中实现了低于阈值的存储器运行~\cite{Putterman2025b}。平行的理论研究则系统刻画了联合耗散与 Kerr 哈密顿束缚~\cite{Grimm2020,Gautier2022,Frattini2024,Hajr2024,Su2025}、基于导数抑制的快速保偏置 Kerr 猫门~\cite{Puri2020,Xu2022}、缓冲器辅助 Zeno 门~\cite{Gautier2023}、压缩增强稳定化~\cite{Rousseau2026}、非微扰跃迁速率~\cite{Dubovitskii2024,Carde2026}、存储--缓冲器混沌比特翻转饱和~\cite{Ferrari2026}，以及替代保偏置 CNOT 的量子非破坏性（QND）测量原语~\cite{Vuillot2026}。
+
+尽管进展迅速，含噪猫比特门的定量数值仿真仍普遍面临两类尚未被联合系统剖析的方法学陷阱：
+\begin{enumerate}
+\item \emph{读出投影陷阱（Readout-Projection Trap）。} 在有限门时长 $t=T$ 处直接采用原始码空间投影（$\mathrm{Tr}[P_L\rho(T)]/2$）计算逻辑 Pauli 转移矩阵（PTM），会误将瞬态或平衡态的胞内激发态布居 $p_{\rm leak}$ 计作逻辑比特翻转 $\frac12 p_{\rm leak}$。反之，若按码空间存活概率做迹归一化（$\mathrm{Tr}[P_L\rho(T)]/\mathrm{Tr}[P_{\rm code}\rho(T)]$），则会剔除正在经历激发态越垒翻转的轨迹，使比特翻转估计出现系统性向下偏低。二者均不等价于 Mirrahimi 等人~\cite{Mirrahimi2014}提出的精确守恒可观测量映射 $J_P=\lim_{T_{\rm relax}\to\infty}e^{\mathcal L_{\rm stab}^\dagger T_{\rm relax}}(P_L)$。
+\item \emph{移位 Fock 越垒截断陷阱（Shifted-Fock Barrier Truncation Trap）。} 由于双模全 Fock 空间仿真 Guillaud--Mirrahimi 保偏置 CX 门~\cite{Guillaud2019}的计算复杂度随截断维数按 $O(N^4)$ 标度，学界常将控制模截断在围绕 $|\pm\alpha\rangle$ 的 $q_c\ll N$ 阶移位 Fock 基（SFB）中。然而，尽管相位翻转误差 $p_{Z_c}$ 在 $q_c\approx 4$ 即已收敛，逻辑比特翻转必须穿越相空间原点势垒 $|n=0\rangle$；除非 $q_c$ 满足一条尖锐且依赖 $\bar n$ 的完备性下界，否则比特翻转将被严重低估。
+\end{enumerate}
+
+本文从解析与数值两方面严格破解了上述两类陷阱，并将无伪影的微观门误差信道完整传递至显式双模存储--缓冲动力学与直接回路级量子纠错（QEC）译码器中。我们的四项具体贡献如下：
+\begin{itemize}
+\item \textbf{四协议读出审计（第~\ref{sec:readout_trap}~节）：} 推导出闭式平衡态泄漏平台 $\frac12 p_{\rm leak}^{\rm eq}=\frac{\kappa_\phi}{8\kappa_2}+\frac{\kappa_1 n_{\rm th}}{8\bar n\kappa_2}$，在 $\bar n\in\{4,6,8\}$ 下系统基准评测原始投影、迹归一化投影、理想零差读出 $\mathrm{sgn}(\hat x)$ 与精确 Mirrahimi 读出 $J_P$，揭示了脉冲包络优劣的彻底反转（方波严格胜过 Hann），并厘清了单模绝热极限下零控制极小值与 Kerr 猫 DRAG~\cite{Xu2022}及缓冲器辅助 Zeno 门~\cite{Gautier2023}的适用边界。
+\item \textbf{显式存储--缓冲验证（第~\ref{sec:mb}~节）：} 放弃绝热消去近似~\cite{LeRegent2023}，在 $\eta_{\rm ad}=4\sqrt{\bar n}g_2/\kappa_b\in[0.48,2.80]$ 范围内直接积分耦合存储--缓冲主方程，证明读出陷阱与方波最优性在有限缓冲带宽下均稳健存在，验证精确泵浦 Kerr 束缚下的 $K=0$ 含噪最优性，并发现与近期双模饱和研究~\cite{Ferrari2026}相呼应的原点失谐缓冲交叉 Kerr 放大机制。
+\item \textbf{移位 Fock 原点势垒定理与精确实验室系 CX 基准（第~\ref{sec:cx}~节）：} 证明宇称自适应移位 Fock 基在原点势垒处的完备性要求 $q_c\ge\bar n+3$ 以达到 $C_0(q_c,\bar n)\ge 0.99$，并通过 48 组零分裂实验室系双模 RK4 CX 仿真验证（覆盖 $\bar n=2,4,6,8$，$\bar n=2$ 经全 Fock 交叉核验，$q_c=\bar n+3\to\bar n+4$ 收敛至 $\le 1.6\%$），精确标定真实指数比特翻转标度律及超出 $\pi^2/64$ 达 $+11\%$--$23\%$ 的有限时间非绝热相位增量。
+\item \textbf{直接回路级 Blossom MWPM 译码与 Ruiz 校准开销优化（第~\ref{sec:qec}~节）：} 将精确实验室系 CX Pauli 信道输入从零构建的回路级 Blossom MWPM 重复码译码器，以 $4\%$ 精度独立复现 Ruiz 等人~\cite{Ruiz2025}的阈值，并揭示原始投影伪影引发的 $532\times$ 译码器级逻辑误差虚高。结合严格 Ruiz 校准的最小硬件开销优化，确立了一维重复码、非对称表面码与二维局域 qLDPC 码的诚实硬件阈值与物理猫比特开销。
+\end{itemize}
+
+\section{物理模型、截断诊断与精确读出}
+\label{sec:framework}
+
+\subsection{单模主方程与 Fock 截断诊断}
+
+在旋转坐标系与无量纲时间单位 $\kappa_2=1$（取 $\alpha=\sqrt{\bar n}>0$）下，绝热消去后的单模猫比特 Lindblad 主方程为
+\begin{equation}
+\begin{aligned}
+\dot\rho=\mathcal L(\rho)
+={}&-i[H_{\rm conf}+H_{\rm ctrl}(t),\rho] \\
+&+\kappa_2\mathcal D[a^2-\alpha^2]\rho
++\mathcal D_{\rm noise}\rho,
+\end{aligned}
+\label{eq:liouvillian}
+\end{equation}
+其中 $\mathcal D[O]\rho=O\rho O^\dagger-\frac12\{O^\dagger O,\rho\}$，精确泵浦的 Kerr 束缚哈密顿量为
+\begin{equation}
+H_{\rm conf}=-K(a^{\dagger 2}-\alpha^2)(a^2-\alpha^2),
+\label{eq:hkerr}
+\end{equation}
+保证对任意 $K$ 均有 $|\pm\alpha\rangle$ 为精确零能本征态；现实硬件噪声由下式刻画：
+\begin{align}
+\mathcal D_{\rm noise}\rho
+&=\kappa_1(1+n_{\rm th})\mathcal D[a]\rho
++\kappa_1 n_{\rm th}\mathcal D[a^\dagger]\rho \nonumber\\
+&\quad+\kappa_\phi\mathcal D[a^\dagger a]\rho.
+\label{eq:dnoise}
+\end{align}
+除非特别说明，本文的现实基准噪声参数取为 $n_{\rm th}=0.02$、$\kappa_\phi=0.25\kappa_1$。我们采用张成 $\mathrm{span}\{|\alpha\rangle,|-\alpha\rangle\}$ 的对称 L\"owdin 正交化逻辑基 $\{|0_L\rangle,|1_L\rangle\}$，定义 $Z_L=|0_L\rangle\langle 0_L|-|1_L\rangle\langle 1_L|$、$X_L=|0_L\rangle\langle 1_L|+|1_L\rangle\langle 0_L|$ 以及 $P_{\rm code}=|0_L\rangle\langle 0_L|+|1_L\rangle\langle 1_L|$。由此 $X_L$ 代表逻辑比特翻转（势阱间跃迁），$Z_L$ 代表逻辑相位翻转（光子数宇称变化）。
+
+精确提取指数级微小的比特翻转速率所需的 Fock 截断维数 $N_F$ 远大于相干态泊松尾部的常规判据。如表~\ref{tab:fockconv} 所示，在 $\bar n=10$、$K=0$、$\kappa_1/\kappa_2=10^{-2}$ 处，相干态尾部 $\sum_{n\ge N_F}e^{-\bar n}\bar n^n/n!$ 在 $N_F=48$ 时已低于 $10^{-16}$，但 $\Gamma_X$ 仍有 $1.97\%$ 的相对误差，在 $N_F=40$ 处更是错离 $1.93\times 10^3\times$。因此本文全部单模生产扫描均强制执行 $N_F=\max[32,\lceil\bar n+8\sqrt{\bar n+1}+24\rceil]$（$\bar n=10$ 时取 $N_F=60$）。鉴于双精度移位求逆特征值求解器在低于 $\epsilon_{\rm mach}\|\mathcal L\|\sim 10^{-14}$ 时会丧失精度，所有慢模特征值均经双侧反幂迭代并结合 50 位精度的 \texttt{mpmath} Rayleigh 商提取，实现 $>15$ 位有效数字的移位不变性，并与直接时间演化吻合至 $7.2\times 10^{-11}$。
+
+\begin{table}[t]
+\centering
+\caption{在 $\bar n=10$、$K=0$、$\kappa_1/\kappa_2=10^{-2}$ 处纯单光子损耗比特翻转率 $\Gamma_X$ 的 Fock 截断收敛测试（尽管相干态泊松尾部在 $N_F=48$ 处已小于 $10^{-16}$）。}
+\label{tab:fockconv}
+\begin{tabular}{rrr}
+\toprule
+$N_F$ & $\Gamma_X/\kappa_2$ & 相对 $N_F=60$ 误差 \\
+\midrule
+32 & $7.7814\times 10^{-6}$  & $3.41\times 10^{7}$ \\
+40 & $4.4057\times 10^{-10}$ & $1.93\times 10^{3}$ \\
+48 & $2.3259\times 10^{-13}$ & $1.97\times 10^{-2}$ \\
+56 & $2.28103\times 10^{-13}$ & $4.9\times 10^{-8}$ \\
+60 & $2.28103\times 10^{-13}$ & 参考基准 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{四类逻辑读出协议}
+\label{sec:four_protocols}
+
+给定由初态 $\rho_0=|0_L\rangle\langle 0_L|$（测比特翻转）或 $|+_L\rangle\langle +_L|$（测相位翻转）经有限时间含噪信道演化得到的末态 $\rho(T)=\mathcal E(\rho_0)$，我们系统对比以下四类 $p_X$ 与 $p_Z$ 操作型估计量：
+\begin{enumerate}
+\item \textbf{原始码空间投影：}
+\begin{equation}
+\begin{aligned}
+p_X^{\rm raw}&=\frac{1-\mathrm{Tr}[Z_L\rho(T)]}{2}, \\
+p_Z^{\rm raw}&=\frac{1\mp\mathrm{Tr}[X_L\rho(T)]}{2},
+\end{aligned}
+\label{eq:raw_readout}
+\end{equation}
+其中上符号（下符号）对应空闲演化（理想 $Z(\pi)$ 门）。
+\item \textbf{迹归一化码空间投影：}
+\begin{equation}
+p_X^{\rm norm}=\frac{1}{2}\!\left(1-\frac{\mathrm{Tr}[Z_L\rho(T)]}{\mathrm{Tr}[P_{\rm code}\rho(T)]}\right),
+\label{eq:norm_readout}
+\end{equation}
+$p_Z^{\rm norm}$ 定义同理，即按码空间存活概率 $S_{\rm code}=\mathrm{Tr}[P_{\rm code}\rho(T)]=1-p_{\rm leak}$ 做条件后选择。
+\item \textbf{理想零差正交符号读出：}
+\begin{equation}
+p_X^{\rm hom}=\frac{1-\mathrm{Tr}[\mathrm{sgn}(\hat x)\rho(T)]}{2},\qquad
+\hat x=\frac{a+a^\dagger}{\sqrt{2}},
+\label{eq:hom_readout}
+\end{equation}
+在 Fock 基下利用 $[0,16]$ 上的 320 点 Gauss--Legendre Hermite 函数积分计算至 $2\times 10^{-14}$ 精度。
+\item \textbf{精确 Mirrahimi 守恒可观测量读出~\cite{Mirrahimi2014}：}
+\begin{equation}
+\begin{aligned}
+J_P&=\lim_{T_{\rm relax}\to\infty}e^{\mathcal L_{\rm stab}^\dagger T_{\rm relax}}(P_L), \\
+p_X^{\rm inv}&=\frac{1-\mathrm{Tr}[J_Z\rho(T)]}{2},
+\end{aligned}
+\label{eq:mirrahimi}
+\end{equation}
+且 $p_Z^{\rm inv}=\frac12(1\mp\mathrm{Tr}[J_X\rho(T)])$，其中 $\mathcal L_{\rm stab}(\cdot)=\kappa_2\mathcal D[a^2-\alpha^2](\cdot)$ 为理想无噪双光子稳定器，$J_I=\mathbb I$，而 $J_X=(-1)^{a^\dagger a}$ 为精确光子数宇称。
+\end{enumerate}
+
+数学上，$\mathrm{Tr}[J_P\rho(T)]=\mathrm{Tr}[P_L\,e^{\mathcal L_{\rm stab}T_{\rm relax}}\rho(T)]$ 严格成立：$J_Z$ 为每一个胞内激发态赋予其在双光子稳定化下渐近弛豫回 $|0_L\rangle$ 与 $|1_L\rangle$ 的真实概率。跨越 $\bar n\in\{4,6,8\}$，由式~\eqref{eq:mirrahimi} 伴随演化求得的结果与前向弛豫回落吻合至 $<4.4\times 10^{-13}$，且 $T_{\rm relax}=5$ 与 $10$ 之间收敛至 $<10^{-11}$。关键在于，对第一胞内激发态 $|\psi_1^+\rangle=D(\alpha)|1\rangle$，原始投影给出 $p_X^{\rm raw}(|\psi_1^+\rangle)=0.5000$（将其误判为最大混合比特翻转！），而精确 Mirrahimi 读出给出 $p_X^{\rm inv}(|\psi_1^+\rangle)=3.363\times 10^{-4}$（$\bar n=4$）、$6.145\times 10^{-6}$（$\bar n=6$）与 $1.125\times 10^{-7}$（$\bar n=8$），如实反映了 $>99.96\%$ 的胞内激发会安全弛豫回 $|+\alpha\rangle$ 势阱。
+
+\subsection{单模 $K=0$ 含噪最优性简评}
+\label{sec:kerr_summary}
+
+与 Gautier、Sarlette 和 Mirrahimi~\cite{Gautier2022}的结论一致，我们的高精度单模 Liouvillian 扫描（涵盖 $K/\kappa_2\in[0,16]$、$n_{\rm th}\in[0,0.10]$、$\kappa_\phi/\kappa_2\in[0,2\times 10^{-3}]$ 共 70 组噪声组合）证实：虽然 Kerr 束缚将 $\bar n=10$ 处的无噪束缚能隙从 $10.02\kappa_2$（$K=0$）拉大至 $33.71\kappa_2$（$K=16$），但现实热激发或纯退相干噪声会彻底逆转该优势——在 $\bar n=8, K/\kappa_2=16$ 处，$\Gamma_X$ 在 $n_{\rm th}=0.05$ 下被放大 $8.5\times 10^4\times$，在 $\kappa_\phi=2\times 10^{-3}\kappa_2$ 下被放大 $9.5\times 10^4\times$，使纯双光子耗散点 $K=0$ 在全部 70 组测试参数中保持全局含噪最优。在 $K=0$ 下，纯单光子损耗遵循 $\Gamma_X\propto e^{-2.015\bar n}$，现实基准噪声（$n_{\rm th}=0.02, \kappa_\phi=0.25\kappa_1$）下依然维持指数抑制 $\Gamma_X^{\rm idle}/\kappa_1\simeq 0.527\,e^{-1.829\bar n}$（$\bar n=4,6,8$ 处分别为 $3.440\times 10^{-4}$、$9.389\times 10^{-6}$ 和 $2.288\times 10^{-7}$）。第~\ref{sec:mb}~节将把这一结论显式推广至绝热消去前的耦合存储--缓冲双模系统。
+
+\section{读出投影陷阱的解析与数值剖析}
+\label{sec:readout_trap}
+
+\subsection{解析平衡态泄漏平台与四协议层级}
+
+考虑处于空闲演化（$H_{\rm ctrl}=0$）或受单光子共振 $Z(\pi)$ 门驱动的单模耗散猫比特：
+\begin{equation}
+H_Z(t)=\epsilon_Z(t)(a+a^\dagger),\qquad
+\epsilon_Z(t)=\frac{\pi}{4\alpha T}w(t/T),
+\label{eq:zgate}
+\end{equation}
+其中 $\int_0^1 w(s)\,ds=1$。在以 $+\alpha$ 为中心的位移绘景（$a=\alpha+\tilde a$）中，双光子耗散器线性化为 $\kappa_2\mathcal D[2\alpha\tilde a+\tilde a^2]\approx 4\bar n\kappa_2\mathcal D[\tilde a]$，以速率 $\Gamma_{\rm cool}=4\bar n\kappa_2$ 将第一胞内激发态 $|\psi_1^+\rangle=D(\alpha)|1\rangle$ 冷却回 $|\alpha\rangle$。与此同时，纯退相干 $\kappa_\phi\mathcal D[a^\dagger a]$ 以速率 $\bar n\kappa_\phi$ 将 $|\alpha\rangle$ 泵浦至 $|\psi_1^+\rangle$，热加热 $\kappa_1 n_{\rm th}\mathcal D[a^\dagger]$ 以速率 $\kappa_1 n_{\rm th}$ 泵浦 $|\alpha\rangle\to|\psi_1^+\rangle$（精确微扰推导见附录~\ref{app:leakage}）。激发与冷却的细致平衡给出平衡态胞内泄漏布居：
+\begin{equation}
+p_{\rm leak}^{\rm eq}
+=\frac{\bar n\kappa_\phi+\kappa_1 n_{\rm th}}{4\bar n\kappa_2}
+=\frac{\kappa_\phi}{4\kappa_2}+\frac{\kappa_1 n_{\rm th}}{4\bar n\kappa_2}.
+\label{eq:pleak_eq}
+\end{equation}
+由于原始码空间投影对 $|\psi_1^+\rangle$ 赋予零 $Z_L$ 权重，即使在纯空闲演化（$H_{\rm ctrl}=0$）下，它也会把 $p_{\rm leak}^{\rm eq}$ 直接转化成一个与 $\bar n$ 无关的表观比特翻转平台：
+\begin{align}
+p_X^{\rm raw,eq}=\frac12 p_{\rm leak}^{\rm eq}
+&=\frac{\kappa_\phi}{8\kappa_2}+\frac{\kappa_1 n_{\rm th}}{8\bar n\kappa_2} \nonumber\\
+&=\left(0.03125+\frac{0.0025}{\bar n}\right)\frac{\kappa_1}{\kappa_2},
+\label{eq:g0_analytic}
+\end{align}
+上式第二行代入了 $n_{\rm th}=0.02, \kappa_\phi=0.25\kappa_1$。在 $\bar n=8$ 处，式~\eqref{eq:g0_analytic} 预言 $g_0^{\rm raw}=0.03156$，与我们的精确空闲仿真值 $g_0^{\rm raw,idle}=0.03345$ 吻合至 $5.6\%$（微小残差来自二阶 $D(\alpha)|2\rangle$ 激发与有限 $\bar n$ 非线性冷却修正）。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_p4_1_readout_trap.png}
+\caption{四协议读出审计与单模控制基准。(a) 纯空闲比特翻转概率 $p_X$（$T=4\kappa_2^{-1}, \kappa_1=10^{-3}\kappa_2, n_{\rm th}=0.02, \kappa_\phi=0.25\kappa_1$）：原始码空间投影饱和于解析平衡态泄漏平台 $\frac12 p_{\rm leak}^{\rm eq}$ [式~\eqref{eq:g0_analytic}]，在 $\bar n=8$ 处将真实误差虚高 $3.65\times 10^4\times$；理想零差 $\mathrm{sgn}(\hat x)$ 受限于 $\frac12\mathrm{erfc}(\sqrt{2\bar n})$；迹归一化投影系统低估真实 $p_X^{\rm inv}$ 达 $15\%$--$21\%$；精确 Mirrahimi 读出 $J_Z$ 紧贴 $\Gamma_X^{\rm idle}T\propto e^{-1.83\bar n}$。(b) 跨越 $\bar n\in\{4,6,8\}$ 与 $T\in\{1.5,4\}$ 的无噪 $Z(\pi)$ 门比值 $p_X/p_X^{\rm inv}(\mathrm{square})$：原始投影将方波虚高至多 $1.9\times 10^4\times$（错误偏向 Hann），而精确 Mirrahimi 读出证明 Hann 比方波差 $1.53$--$1.54\times$；迹归一化在快门（$T=1.5$）下低估方波真实误差高达 $57\%$（比值 $0.43$）。(c) 单模反绝热/DRAG 控制扫描（$\bar n=4, T=16$，无噪）：精确 Mirrahimi 读出下四类控制均具严格零控制极小值，而原始投影人为夸大了双光子驱动与共调制耗散惩罚。}
+\label{fig:readout}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{单模空闲与 $Z(\pi)$ 门的四协议读出审计（含噪“NZ”取 $\kappa_1=10^{-3}\kappa_2, n_{\rm th}=0.02, \kappa_\phi=0.25\kappa_1$；无噪为“NF”）。迹归一化投影系统低估 $p_X^{\rm inv}$（$T=1.5$ 达 $-57\%$），原始投影虚高可达 $3.65\times 10^4\times$，理想零差 $\mathrm{sgn}(\hat x)$ 则撞上 $\frac12\mathrm{erfc}(\sqrt{2\bar n})$ 平台。}
+\label{tab:four_protocols}
+\begin{tabular}{llcccccc}
+\toprule
+协议 & $(\bar n, T)$ & $p_{\rm leak}$ & $p_X^{\rm raw}$ & $p_X^{\rm norm}$ (偏差) & $p_X^{\rm hom}$ & $p_X^{\rm inv}$ (精确) & $p_Z^{\rm inv}$ \\
+\midrule
+空闲 (NZ)        & $(4, 4.0)$ & $7.29\times 10^{-5}$ & $3.756\times 10^{-5}$ & $1.093\times 10^{-6}$ ($-20.6\%$) & $3.311\times 10^{-5}$ & $1.376\times 10^{-6}$ & $1.643\times 10^{-2}$ \\
+空闲 (NZ)        & $(6, 4.0)$ & $6.86\times 10^{-5}$ & $3.434\times 10^{-5}$ & $3.091\times 10^{-8}$ ($-17.7\%$) & $5.208\times 10^{-7}$ & $3.755\times 10^{-8}$ & $2.442\times 10^{-2}$ \\
+空闲 (NZ)        & $(8, 4.0)$ & $6.69\times 10^{-5}$ & $3.343\times 10^{-5}$ & $7.756\times 10^{-10}$ ($-15.3\%$) & $8.653\times 10^{-9}$ & $9.155\times 10^{-10}$ & $3.227\times 10^{-2}$ \\
+\midrule
+$Z(\pi)$ 方波 (NF) & $(4, 4.0)$ & $2.00\times 10^{-4}$ & $1.056\times 10^{-4}$ & $5.750\times 10^{-6}$ ($-20.0\%$) & $3.873\times 10^{-5}$ & $7.192\times 10^{-6}$ & $9.875\times 10^{-3}$ \\
+$Z(\pi)$ 梯形 (NF) & $(4, 4.0)$ & $3.96\times 10^{-5}$ & $2.640\times 10^{-5}$ & $6.576\times 10^{-6}$ ($-16.2\%$) & $3.953\times 10^{-5}$ & $7.844\times 10^{-6}$ & $1.072\times 10^{-2}$ \\
+$Z(\pi)$ Hann (NF) & $(4, 4.0)$ & $2.22\times 10^{-6}$ & $1.170\times 10^{-5}$ & $1.059\times 10^{-5}$ ($-4.3\%$)  & $4.273\times 10^{-5}$ & $1.107\times 10^{-5}$ & $1.501\times 10^{-2}$ \\
+$Z(\pi)$ 方波 (NF) & $(8, 4.0)$ & $2.12\times 10^{-5}$ & $1.062\times 10^{-5}$ & $4.834\times 10^{-10}$ ($-15.0\%$) & $8.279\times 10^{-9}$ & $5.687\times 10^{-10}$ & $2.443\times 10^{-3}$ \\
+$Z(\pi)$ Hann (NF) & $(8, 4.0)$ & $4.04\times 10^{-9}$ & $2.880\times 10^{-9}$ & $8.612\times 10^{-10}$ ($-0.9\%$)  & $8.577\times 10^{-9}$ & $8.690\times 10^{-10}$ & $3.706\times 10^{-3}$ \\
+$Z(\pi)$ 方波 (NZ) & $(8, 4.0)$ & $8.81\times 10^{-5}$ & $4.405\times 10^{-5}$ & $1.264\times 10^{-9}$ ($-15.1\%$) & $9.230\times 10^{-9}$ & $1.489\times 10^{-9}$ & $3.456\times 10^{-2}$ \\
+$Z(\pi)$ Hann (NZ) & $(8, 4.0)$ & $6.69\times 10^{-5}$ & $3.344\times 10^{-5}$ & $1.645\times 10^{-9}$ ($-8.3\%$)  & $9.530\times 10^{-9}$ & $1.793\times 10^{-9}$ & $3.574\times 10^{-2}$ \\
+\midrule
+快 $Z(\pi)$ 方波 (NF) & $(4, 1.5)$ & $1.42\times 10^{-3}$ & $7.164\times 10^{-4}$ & $7.485\times 10^{-6}$ ($\mathbf{-57.3\%}$) & $4.839\times 10^{-5}$ & $1.753\times 10^{-5}$ & $2.433\times 10^{-2}$ \\
+快 $Z(\pi)$ 方波 (NF) & $(6, 1.5)$ & $3.75\times 10^{-4}$ & $1.877\times 10^{-4}$ & $7.314\times 10^{-8}$ ($\mathbf{-48.7\%}$) & $6.239\times 10^{-7}$ & $1.425\times 10^{-7}$ & $1.110\times 10^{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+图~\ref{fig:readout}(a) 与表~\ref{tab:four_protocols} 揭示了四类读出协议之间严格的定量层级：
+\begin{itemize}
+\item \textbf{原始码空间投影} 完全被 $\frac12 p_{\rm leak}^{\rm eq}$ 主导，在 $\kappa_1=10^{-3}\kappa_2$ 时无论 $\bar n$ 多大均饱和于 $3.34\times 10^{-5}$ 附近（在 $\bar n=8, T=4$ 处将空闲误差虚高 $3.65\times 10^4\times$）。在 $T\in[4,64]$ 内，精确 Mirrahimi $Z(\pi)$ 门比特翻转超出 $p_X^{\rm inv,nf}+\Gamma_X^{\rm idle}T$ 的残余增量仅为 $\le 3.13\times 10^{-8}$（$\bar n=4$）、$\le 3.88\times 10^{-10}$（$\bar n=6$）与 $\le 5.41\times 10^{-12}$（$\bar n=8$）——比原始投影平台低逾 $6.2\times 10^6\times$。
+\item \textbf{理想零差读出 $\mathrm{sgn}(\hat x)$} 消除了与 $\bar n$ 无关的平台，但受限于相干态高斯交叠尾 $\frac12\mathrm{erfc}(\sqrt{2\bar n})$（$\bar n=4,6,8$ 处分别为 $3.17\times 10^{-5}$、$4.82\times 10^{-7}$ 和 $7.71\times 10^{-9}$），仍将真实空闲比特翻转高估 $9.5$--$24\times$。
+\item \textbf{迹归一化投影} 避开了泄漏平台，却引入了一种隐蔽的\emph{乐观低估偏差}：由于发生比特翻转的轨迹在 $t=T$ 时刻有可观比例仍处于正交激发子空间 $Q=1-P_{\rm code}$ 中，按 $P_{\rm code}$ 做后选择会选择性丢弃越垒事件（见附录~\ref{app:leakage}），从而在 $T=4$ 时低估 $p_X^{\rm inv}$ 达 $15\%$--$21\%$，在较快门时长（$T=1.5$）下低估高达 $\mathbf{48.7\%\text{--}57.3\%}$。
+\item \textbf{精确 Mirrahimi 读出 $J_P$} 是唯一保迹且忠实刻画泄漏弛豫的无偏估计量，在 $T\in[4,64]$ 内给出精确标度律：
+\begin{align}
+p_X^{Z(\pi)}&=\frac{c_1(\bar n)}{T}+\Gamma_X^{\rm idle}(\bar n)\,T, \label{eq:zinv_x}\\
+p_Z^{Z(\pi)}&=\frac{C_Z^{\rm phys}}{\bar n T}+\alpha_Z\bar n(1+2n_{\rm th})\kappa_1 T, \label{eq:zinv_z}
+\end{align}
+其中 $c_1(\bar n)=0.3842\,e^{-2.3718\bar n}$、$C_Z^{\rm phys}=0.646\pm 0.009\approx 1.05\times\pi^2/16$、$\alpha_Z=1.0034\pm 0.0010$，且不存在任何与 $\bar n$ 无关的 $g_0\kappa_1$ 项。
+\end{itemize}
+
+\subsection{脉冲包络优劣反转与单模控制边界}
+
+式~\eqref{eq:mirrahimi} 的一项震撼推论是脉冲整形最优性的彻底反转[图~\ref{fig:readout}(b) 与表~\ref{tab:four_protocols}]。在原始码空间投影下，方波在 $t=T$ 处的陡峭关断留下瞬态胞内激发 $p_{\rm leak}\propto\epsilon_Z(T)^2\propto T^{-2}$，在 $\bar n=8, T=4$ 处制造出 $1.87\times 10^4\times$ 的虚假惩罚，令平滑 Hann 脉冲看似压倒性占优。而在精确 Mirrahimi 读出下，该瞬态胞内激发会无翻转地弛豫回原势阱，最终仅剩飞行途中的体耗散积分 $\propto\langle w^2\rangle/T$（方波、$\tau=0.1$ 梯形与 Hann 的 $\langle w^2\rangle=\int_0^1 w(s)^2 ds$ 分别为 $1.00$、$1.074$ 与 $1.500$）。因此，\textbf{方波脉冲在 $p_X^{\rm inv}$ 与 $p_Z^{\rm inv}$ 上均严格击败平滑包络}：Hann 脉冲令 $p_X^{\rm inv}$ 恶化 $1.53$--$1.54\times$，令 $p_Z^{\rm inv}$ 恶化 $1.52\times$。
+
+我们还在精确 Mirrahimi 读出下于 $\bar n=4, T=16$ 复查了四类单模反绝热控制族[图~\ref{fig:readout}(c)]：正交驱动 $\lambda i(a^\dagger-a)$、Hann 包络上的导数 DRAG $\beta\dot\epsilon_Z i(a^\dagger-a)$、双光子驱动 $\nu(a^2+a^{\dagger 2})$ 及共调制耗散器 $L_2=\sqrt{\kappa_2}(a^2-\alpha^2+i\gamma_c\epsilon_Z/\kappa_2)$。在 $J_Z$ 下四者全部保持严格零控制极小值（代价分别为 $+1.06\%$、$+0.06\%$、$+22.22\%$ 与 $+0.33\%$），而原始投影将双光子驱动惩罚虚夸至 $+3897\%$、将共调制惩罚虚夸至 $+58.7\%$。这里有必要相对既有文献厘清该单模禁行结论的边界：导数泄漏抑制（DRAG）之所以在 \emph{Kerr 猫比特}~\cite{Xu2022}中有效，正因其哈密顿束缚能隙 $-K(a^{\dagger 2}-\alpha^2)(a^2-\alpha^2)$ 产生了相干失谐激发态，其虚跃迁可由正交分量抵消；类似地，\emph{双模耗散猫比特}中的高保真 Zeno 门~\cite{Gautier2023}利用的是主动缓冲器模式控制而非纯单模存储腔驱动。但在绝热消去后的单模纯耗散极限（$K=0$）中，共振位移泄漏在耗散度量下与上述四类单模控制均严格正交。
+
+\section{显式双模存储--缓冲验证}
+\label{sec:mb}
+
+对单模基准的一个自然质疑是：有限缓冲器带宽 $\kappa_b$ 是否会改变读出陷阱、恢复平滑包络优势，或动摇 $K=0$ 的含噪最优性~\cite{LeRegent2023,Gautier2023,Ferrari2026}？为在绝热消去之前直接检验，我们积分耦合双模存储--缓冲 Lindblad 主方程：
+\begin{align}
+H_{mb}(t)&=g_2\bigl[(a^2-\alpha^2)b^\dagger+(a^{\dagger 2}-\alpha^2)b\bigr]
++\epsilon_Z(t)(a+a^\dagger) \nonumber\\
+&\quad -K(a^{\dagger 2}-\alpha^2)(a^2-\alpha^2)
++\chi_{ab}\,\hat{\mathcal O}_a\,b^\dagger b, \label{eq:hmb}\\
+\dot\rho&=-i[H_{mb}(t),\rho]+\kappa_b\mathcal D[b]\rho+\mathcal D_{\rm noise}^{(a)}\rho, \label{eq:lmb}
+\end{align}
+保持有效绝热双光子耗散率固定为 $\kappa_2^{\rm eff}=4g_2^2/\kappa_b=1$，同时扫描比值 $\xi=g_2/\kappa_b\in[0.06,0.35]$（$\kappa_b=(4\xi^2)^{-1}, g_2=(4\xi)^{-1}$），以无量纲非绝热参数 $\eta_{\rm ad}=4\sqrt{\bar n}\,g_2/\kappa_b=4\sqrt{\bar n}\,\xi\in[0.48,2.80]$ 标度。针对缓冲交叉 Kerr 耦合，我们同时测试未补偿形式 $\hat{\mathcal O}_a=a^\dagger a$ 与码空间补偿形式 $\hat{\mathcal O}_a=a^\dagger a-\bar n$（后者通过偏移缓冲泵浦频率校准掉均值频移 $\chi_{ab}\bar n$）。精确双模 Mirrahimi 读出通过在门后衔接时长 $T_{\rm relax}^{\rm eff}=8(1+0.5\eta_{\rm ad}^2)$ 的理想无噪双模弛豫回落，直至存储腔泄漏（$<10^{-8}$）与缓冲光子布居（$<10^{-10}$）均衰减归零后提取，并与约化态 $\mathrm{Tr}_b[\rho(T)]$ 上的原始投影逐点对照。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_p4_2_memory_buffer.png}
+\caption{显式双模存储--缓冲主方程验证（$\bar n=4, T=4/\kappa_2^{\rm eff}, \kappa_2^{\rm eff}=4g_2^2/\kappa_b=1, \kappa_1=10^{-3}\kappa_2^{\rm eff}, n_{\rm th}=0.02, \kappa_\phi=0.25\kappa_1$）。(a) 精确双模弛豫读出 $p_X^{\rm inv}$ 在 $\eta_{\rm ad}\to 0$ 时平滑逼近单模绝热极限，并在 $\eta_{\rm ad}=2.80$ 时升高 $6.7\times$；而约化态原始投影 $\mathrm{Tr}_b[\rho]$ 在全扫描区间持续虚高 $15$--$33\times$。(b) 方波脉冲在全有限带宽范围内严胜 Hann（$p_X^{\rm inv}(\mathrm{Hann})/p_X^{\rm inv}(\mathrm{square})=1.43$--$1.59$），而原始投影在 $\eta_{\rm ad}=0.48$ 处制造出 $8.3\times$ 的虚假 Hann 优势。(c) $\xi=0.15$（$\eta_{\rm ad}=1.20$，含噪空闲）下的寄生非线性效应：精确泵浦 Kerr 束缚在 $K/\kappa_2^{\rm eff}=1$--$8$ 时将 $p_X^{\rm inv}$ 放大 $262$--$562\times$；在 $\chi_{ab}=2\kappa_2^{\rm eff}$ 处，经码空间补偿的缓冲交叉 Kerr $\chi_{ab}(n_a-\bar n)n_b$ 因在原点势垒 $n_a=0$ 处造成最大缓冲失谐，将比特翻转放大 $27.5\times$，远超未补偿 $\chi_{ab}n_a n_b$ 的 $4.2\times$。}
+\label{fig:mb}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{显式双模存储--缓冲基准数据（$\bar n=4, T=4/\kappa_2^{\rm eff}, \kappa_1=10^{-3}, n_{\rm th}=0.02, \kappa_\phi=2.5\times 10^{-4}$；全部算例迹误差 $\le 4.3\times 10^{-15}$）。上段：$\xi=0.15$ 含噪方波 $Z(\pi)$ 截断收敛；中段：非绝热性扫描；下段：$\xi=0.15$ 含噪空闲下的寄生非线性（$N_m=22, N_b=5$）。}
+\label{tab:mb}
+\begin{tabular}{lcccc}
+\toprule
+配置 & $\langle b^\dagger b\rangle_{\rm end}$ & $p_X^{\rm raw}$ & $p_X^{\rm inv}$ & $p_Z^{\rm inv}$ \\
+\midrule
+\multicolumn{5}{l}{\emph{基矢截断收敛（$\xi=0.15$，含噪方波 $Z(\pi)$）}} \\
+$(N_m,N_b)=(20,4)$ & $4.09\times 10^{-4}$ & $2.392\times 10^{-4}$ & $2.207\times 10^{-5}$ & $0.02708$ \\
+$(N_m,N_b)=(22,4)$ & $4.08\times 10^{-4}$ & $2.380\times 10^{-4}$ & $1.676\times 10^{-5}$ & $0.02708$ \\
+$(N_m,N_b)=(22,5)$ & $4.09\times 10^{-4}$ & $2.378\times 10^{-4}$ & $1.645\times 10^{-5}$ & $0.02708$ \\
+$(N_m,N_b)=(24,5)$ & $4.09\times 10^{-4}$ & $2.378\times 10^{-4}$ & $1.638\times 10^{-5}$ & $0.02708$ \\
+\midrule
+\multicolumn{5}{l}{\emph{含噪空闲随 $\eta_{\rm ad}=4\sqrt{\bar n}\,\xi$ 变化（单模极限：$p_X^{\rm inv}=1.376\times 10^{-6}$）}} \\
+$\xi=0.06\ (\eta_{\rm ad}=0.48)$ & $1.59\times 10^{-5}$ & $4.616\times 10^{-5}$ & $1.963\times 10^{-6}$ & $0.01643$ \\
+$\xi=0.15\ (\eta_{\rm ad}=1.20)$ & $1.07\times 10^{-4}$ & $8.911\times 10^{-5}$ & $3.632\times 10^{-6}$ & $0.01643$ \\
+$\xi=0.25\ (\eta_{\rm ad}=2.00)$ & $3.17\times 10^{-4}$ & $1.784\times 10^{-4}$ & $6.202\times 10^{-6}$ & $0.01643$ \\
+$\xi=0.35\ (\eta_{\rm ad}=2.80)$ & $6.31\times 10^{-4}$ & $3.060\times 10^{-4}$ & $9.247\times 10^{-6}$ & $0.01643$ \\
+\midrule
+\multicolumn{5}{l}{\emph{寄生非线性（$\xi=0.15$，含噪空闲，基线 $3.632\times 10^{-6}$）}} \\
+未补偿 $\chi_{ab}=1.0$   & $1.09\times 10^{-4}$ & $1.058\times 10^{-4}$ & $5.533\times 10^{-6}$ & $0.01643$ \\
+未补偿 $\chi_{ab}=2.0$   & $1.16\times 10^{-4}$ & $1.612\times 10^{-4}$ & $1.522\times 10^{-5}$ & $0.01643$ \\
+补偿后 $\chi_{ab}=1.0$   & $1.14\times 10^{-4}$ & $1.071\times 10^{-4}$ & $1.616\times 10^{-5}$ & $0.01643$ \\
+补偿后 $\chi_{ab}=2.0$   & $1.33\times 10^{-4}$ & $2.048\times 10^{-4}$ & $9.989\times 10^{-5}$ & $0.01643$ \\
+泵浦 Kerr $K=1.0$       & $4.23\times 10^{-4}$ & $1.111\times 10^{-3}$ & $9.533\times 10^{-4}$ & $0.01643$ \\
+泵浦 Kerr $K=4.0$       & $1.29\times 10^{-3}$ & $2.011\times 10^{-3}$ & $2.040\times 10^{-3}$ & $0.01642$ \\
+泵浦 Kerr $K=8.0$       & $1.45\times 10^{-3}$ & $2.030\times 10^{-3}$ & $2.004\times 10^{-3}$ & $0.01642$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+表~\ref{tab:mb} 与图~\ref{fig:mb} 确立了四项具体发现：
+\begin{enumerate}
+\item \textbf{截断收敛性：} 将 $(N_m,N_b)$ 从 $(22,5)$ 升至 $(24,5)$ 仅使 $p_X^{\rm inv}$ 变化 $0.44\%$，且迹误差 $\le 5.6\times 10^{-16}$。
+\item \textbf{绝热过渡与读出陷阱稳健性：} 当 $\eta_{\rm ad}$ 从 $0.48$ 增至 $2.80$ 时，空闲 $p_X^{\rm inv}$ 由 $1.963\times 10^{-6}$（绝热极限的 $1.43\times$）单调升至 $9.247\times 10^{-6}$（$6.72\times$），而 $p_Z^{\rm inv}=0.01643$ 在四位有效数字内保持不变。约化态 $\mathrm{Tr}_b[\rho]$ 上的原始投影在整个区间持续虚高 $15$--$33\times$[图~\ref{fig:mb}(a)]。
+\item \textbf{方波优于 Hann 的稳健性：} 跨越全部 $\eta_{\rm ad}\in[0.48,2.80]$，精确双模 $Z(\pi)$ 仿真均给出 $p_X^{\rm inv}(\mathrm{Hann})/p_X^{\rm inv}(\mathrm{square})=1.53$--$1.59$（无噪）与 $1.43$--$1.47$（含噪），同时 $p_Z^{\rm inv}$ 大 $1.51$--$1.54\times$[图~\ref{fig:mb}(b)]。因此有限缓冲带宽\emph{绝不会}挽救平滑单模包络；原始投影在 $\eta_{\rm ad}=0.48$ 处显示的 $8.3\times$ Hann 优势纯粹是读出伪影。
+\item \textbf{泵浦 Kerr 退化与原点失谐交叉 Kerr 机制：} 在 $\xi=0.15$ 处，精确泵浦 Kerr 束缚使含噪比特翻转放大 $262\times$（$K=1$）、$562\times$（$K=4$）与 $552\times$（$K=8$），同时维持 $\langle b^\dagger b\rangle\le 1.45\times 10^{-3}$ 与 $p_Z^{\rm inv}=0.01642$，从而在绝热消去之前证实了 $K=0$ 含噪最优性。更引人注目的是，校准掉均值交叉 Kerr 频移的 $\chi_{ab}(n_a-\bar n)n_b$ 比未补偿的 $\chi_{ab}n_a n_b$ 对 $p_X^{\rm inv}$ 的破坏\emph{强得多}（$\chi_{ab}=2\kappa_2^{\rm eff}$ 时为 $27.5\times$ 对比 $4.2\times$）！其物理机制一目了然：当激发的存储腔轨迹攀向原点势垒（$n_a\to 0$）时，未补偿项 $\chi_{ab}n_a n_b$ 在 $n_a=0$ 处趋零，而码空间补偿项 $\chi_{ab}(n_a-\bar n)n_b$ 恰恰在势垒顶峰施加了最大缓冲器失谐 $\Delta_b(0)=-\chi_{ab}\bar n=-8\kappa_2^{\rm eff}$，在最需要稳定化以阻断跃迁的位置大幅压低了局域双光子冷却率 $\kappa_2^{\rm eff}(n_a)\propto\kappa_b/[\kappa_b^2+4\chi_{ab}^2(n_a-\bar n)^2]$。该机制为 Ferrari 等人~\cite{Ferrari2026}近期剖析的存储--缓冲混沌比特翻转饱和提供了一个简洁的微观补充。
+\end{enumerate}
+
+\section{原点势垒收敛定理与精确实验室系保偏置 CX 门}
+\label{sec:cx}
+
+\subsection{Virtual-$Z$ 编译与 100\% 实验室系 CX 主方程}
+
+在稳定子 QEC 回路中，物理 $Z(\pi)$ 门并非必需：任意 Clifford $Z(\pi)$ 旋转均可在经典软件层通过 Pauli 帧虚拟 $Z$（Virtual-$Z$）编译以零物理误差追踪，从而彻底规避物理 $Z(\pi)$ 门带来的 $4\times$ 更大非绝热相位代价（$C_Z^{\rm phys}\approx\pi^2/16$ 对比 $C_Z^{\rm CX}\approx\pi^2/64$）与体项 $1/T$ 比特翻转长尾。由此，架构的真实物理瓶颈转移到控制模 $a$ 与目标模 $b$ 之间的双模 Guillaud--Mirrahimi 保偏置 CX 门~\cite{Guillaud2019}：
+\begin{align}
+L_{2,c}&=\sqrt{\kappa_2}\,(a^2-\alpha^2), \label{eq:cx_lc}\\
+L_{2,t}(t)&=\sqrt{\kappa_2}\!\left[b^2-\frac{\alpha^2}{2}\!\left(1+\frac{a}{\alpha}+e^{2i\theta(t)}\!\left(1-\frac{a}{\alpha}\right)\right)\right], \label{eq:cx_lt}\\
+H_{\rm CX}(t)&=\frac{\dot\theta(t)}{4\alpha}(a+a^\dagger-2\alpha)(b^\dagger b-\bar n), \label{eq:cx_h}
+\end{align}
+其中 $\theta(0)=0$、$\theta(T)=\pi$、$\dot\theta(t)=(\pi/T)w(t/T)$，并附加独立噪声 $\mathcal D_{\rm noise}^{(a)}+\mathcal D_{\rm noise}^{(b)}$。
+
+为避免任何旋转坐标系算符近似（$U(t)=e^{i\theta(t)P_- b^\dagger b}$ 在码流形外与 $a$ 不再精确对易）以及 Strang 分裂误差，我们在混合基中\textbf{100\% 于实验室系内}采用无分裂四阶 Runge--Kutta（\texttt{complex128}）直接积分式~\eqref{eq:cx_lc}--\eqref{eq:cx_h}：静态控制模采用维数 $d_c=2q_c$ 的宇称自适应正交移位 Fock 基，旋转目标模采用维数 $N_t$ 的精确全 Fock 基（见附录~\ref{app:sfb}）。六个双比特 Pauli 算符 $\{II,ZI,IZ,XI,IX,XX\}$ 同步批量演化，并以精确因子化 Mirrahimi 不变量 $J_{P_c}\otimes J_{P_t}$ 读出，同时输出原始码空间投影诊断值。在全部 48 组生产算例中，迹守恒满足 $|1-\mathrm{Tr}\,\rho|\le 3.24\times 10^{-6}$（典型值 $<10^{-7}$）。在 $\bar n=2, T=1$ 处，混合求解器（$q_c=6, N_t=14$）与独立的全 Fock 双模基准（$N_c=N_t=14$）在 $p_{Z_c}$ 上吻合至 $3.1\times 10^{-6}$，在含噪 $p_{Z_t}$ 上吻合至 $3.9\times 10^{-4}$，在 $p_{X_c}, p_{X_t}$ 上吻合至 $0.15\%$--$0.27\%$。
+
+\subsection{移位 Fock 基的解析原点势垒完备性定理}
+\label{sec:sfb_theorem}
+
+实验室系 CX 审计的一项核心数值发现是，控制模低阶移位 Fock 截断会引发极具欺骗性的\emph{虚假收敛}：$p_{Z_c}$ 在 $q_c=4$ 时已收敛至 $<0.1\%$，但 $q_c=4$ 处的 $p_{X_c}$ 在 $\bar n=6$ 时被低估 $12.5\times$，在 $\bar n=8$ 时更被低估 $16.9\times$！
+
+这一分歧的根源可由一条精确的解析完备性准则彻底阐明（证明见附录~\ref{app:sfb}）。设 $V_{q_c}\in\mathbb C^{N_{\rm full}\times 2q_c}$ 为由 $\{D(\pm\alpha)|k\rangle\}_{k=0}^{q_c-1}$ 构造的正交宇称自适应移位 Fock 基。由于控制模逻辑比特翻转要求波包穿越相空间原点势垒 $|n=0\rangle$，截断基只有在充分张成 $|0\rangle$ 时才能承载越垒动力学。对单个位移势阱 $D(\alpha)|k\rangle$，其与真空态的精确交叠模方服从泊松分布 $|\langle 0|D(\alpha)|k\rangle|^2=e^{-\bar n}\bar n^k/k!$，对应单阱累积完备度 $Q(q_c,\bar n)=\sum_{k=0}^{q_c-1}e^{-\bar n}\bar n^k/k!$。在同时张成 $|\pm\alpha\rangle$ 的\emph{宇称自适应双阱}基中，偶宇称组合 $D(\alpha)|k\rangle+(-1)^k D(-\alpha)|k\rangle$ 的相长干涉按精确 Gram 矩阵公式（附录~\ref{app:sfb}）将真空投影模方 $C_0(q_c,\bar n)=\|V_{q_c}^\dagger|0\rangle\|^2$ 抬升至高于 $Q(q_c,\bar n)$。要求 $C_0(q_c,\bar n)\ge 0.99$ 立即给出一条尖锐而普适的标度律：
+\begin{equation}
+C_0(q_c,\bar n)=\|V_{q_c}^\dagger|0\rangle\|^2\ge 0.99 \quad\Longleftrightarrow\quad q_c \ge \bar n + 3
+\label{eq:sfb_rule}
+\end{equation}
+（对全部 $\bar n\in\{6,8,10,12\}$ 精确给出 $q_c=9,11,13,15$，$\bar n=4$ 时为 $q_c=6$）。进一步地，由于越垒跃迁概率与原点态振幅交叠成二次方标度，归一化控制比特翻转收敛比 $p_{X_c}(q_c)/p_{X_c}^{\rm conv}$ 在全部测试光子数下均紧贴 $C_0(q_c,\bar n)^2$ [图~\ref{fig:cx}(a) 与表~\ref{tab:cx_conv}]。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_p4_3_sfb_cx_barrier.png}
+\caption{移位 Fock 原点势垒收敛定律与 100\% 实验室系无分裂 CX 基准。(a) 归一化实验室系 CX 控制比特翻转收敛比 $p_{X_c}(q_c)/p_{X_c}^{\rm conv}$（实线，$T=1$）对移位 Fock 截断偏移 $q_c-\bar n$ 的曲线坍缩至解析原点势垒完备性定理 $C_0(q_c,\bar n)^2=\|V_{q_c}^\dagger|0\rangle\|^4$（虚线），确立尖锐判据 $q_c\ge\bar n+3$（$C_0\ge 0.996$，在全部 $\bar n=4,6,8$ 下 $q_c\to q_c+1$ 收敛至 $\le 1.6\%$）。(b) 越垒收敛后的 CX 比特翻转误差（$T=\kappa_2^{-1}$）：无噪 $p_X^{\rm CX}\simeq 0.58\,e^{-2.09\bar n}$（吻合 Gouzien--Ruiz 基准 $0.50\,e^{-2\bar n}$）与含噪增量 $\Delta p_X^{\rm CX}/\kappa_1\simeq 3.16\,e^{-1.98\bar n}$ 均无平台地指数衰减，与平坦在 $0.067$--$0.077$ 的原始投影伪影（$\bar n=8$ 处虚高 $1.68\times 10^5\times$）形成鲜明对比。(c) 精确实验室系非绝热相位系数 $C_Z^{\rm CX}=\bar n T p_{Z_c}^{\rm nf}\in[0.172,0.190]$ 高于渐近解析值 $\pi^2/64=0.1542$ 达 $11\%$--$23\%$；插图展示 $T=2$ 处的 CX 包络反转，Hann 使精确 $p_X^{\rm inv}$ 恶化 $2.03\times$（$\bar n=4$）与 $2.23\times$（$\bar n=6$），尽管原始投影制造了 $84\times$ 的虚假优势。}
+\label{fig:cx}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{移位 Fock 原点势垒完备性定理与 100\% 实验室系无分裂 RK4 CX 仿真的直接核验（$T=\kappa_2^{-1}$，无噪）。$p_{Z_c}$ 在 $q_c=4$ 处即收敛至 $<0.1\%$，而 $p_{X_c}$ 在达到 $C_0(q_c,\bar n)\ge 0.996$（$q_c=\bar n+3$）前均被严重低估；自 $q_c=\bar n+3\to\bar n+4$ 令总比特翻转 $p_X=(p_{X_c}+p_{X_t})/2$ 在全部 $\bar n=4,6,8$ 下变化 $\le 1.6\%$（$\bar n=8$ 仅 $+0.44\%$）。}
+\label{tab:cx_conv}
+\begin{tabular}{cccccccc}
+\toprule
+$\bar n$ & $q_c$ & $N_t$ & $C_0=\|V_{q_c}^\dagger|0\rangle\|^2$ & $C_0^2$ & $p_{X_c}$ (相对最大 $q_c$ 比值) & $p_{X_t}$ & $p_{Z_c}$ \\
+\midrule
+4 & 3  & 22 & $0.4601$ & $0.212$ & $1.401\times 10^{-5}$ ($0.126$) & $7.945\times 10^{-5}$ & $0.04288$ \\
+4 & 5  & 22 & $0.9377$ & $0.879$ & $7.625\times 10^{-5}$ ($0.688$) & $1.491\times 10^{-4}$ & $0.04299$ \\
+4 & 7  & 22 & $0.9990$ & $0.998$ & $1.092\times 10^{-4}$ ($0.986$) & $1.929\times 10^{-4}$ & $0.04297$ \\
+4 & 8  & 22 & $0.9999$ & $1.000$ & $1.108\times 10^{-4}$ ($1.000$) & $1.959\times 10^{-4}$ & $0.04297$ \\
+\midrule
+6 & 4  & 28 & $0.2994$ & $0.090$ & $1.155\times 10^{-7}$ ($0.080$) & $1.128\times 10^{-6}$ & $0.02929$ \\
+6 & 6  & 28 & $0.7857$ & $0.617$ & $6.374\times 10^{-7}$ ($0.442$) & $1.586\times 10^{-6}$ & $0.02926$ \\
+6 & 8  & 28 & $0.9854$ & $0.971$ & $1.350\times 10^{-6}$ ($0.936$) & $2.261\times 10^{-6}$ & $0.02926$ \\
+6 & 9  & 28 & $0.9978$ & $0.996$ & $1.434\times 10^{-6}$ ($0.994$) & $2.431\times 10^{-6}$ & $0.02926$ \\
+6 & 10 & 28 & $0.9997$ & $0.999$ & $1.443\times 10^{-6}$ ($1.000$) & $2.485\times 10^{-6}$ & $0.02926$ \\
+\midrule
+8 & 4  & 34 & $0.0847$ & $0.007$ & $1.035\times 10^{-9}$ ($0.060$) & $3.060\times 10^{-8}$ & $0.02214$ \\
+8 & 7  & 34 & $0.5977$ & $0.357$ & $5.090\times 10^{-9}$ ($0.296$) & $3.396\times 10^{-8}$ & $0.02214$ \\
+8 & 9  & 34 & $0.9285$ & $0.862$ & $1.423\times 10^{-8}$ ($0.828$) & $3.970\times 10^{-8}$ & $0.02214$ \\
+8 & 11 & 34 & $0.9965$ & $0.993$ & $1.747\times 10^{-8}$ ($1.016$) & $4.382\times 10^{-8}$ & $0.02214$ \\
+8 & 12 & 34 & $0.9993$ & $0.999$ & $1.719\times 10^{-8}$ ($1.000$) & $4.437\times 10^{-8}$ & $0.02214$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{越垒收敛后的 CX 比特翻转、相位翻转与包络标度律}
+
+强制执行 $q_c=\bar n+3$（$\bar n=4,6,8$ 分别取 $q_c=7,9,11$；目标模截断 $N_t=22,28,34$，并在 $N_t=26,32$ 及步长减半下独立核验 $p_{X_c}$ 误差 $<0.2\%$、$p_{X_t}$ 误差 $<4.6\%$）确立了耗散 CX 门的四个精确性质[图~\ref{fig:cx}(b)--(c)]：
+\begin{enumerate}
+\item \textbf{无噪比特翻转标度律：} 在 $\bar n\in\{2,4,6,8\}$、$T=\kappa_2^{-1}$ 下，平均无噪比特翻转 $p_X=(p_{X_c}+p_{X_t})/2$ 遵循
+\begin{equation}
+p_X^{\rm CX,nf}(T=1)=0.576\,e^{-2.092\bar n},
+\label{eq:cx_nf}
+\end{equation}
+其中 $p_{X_c}\simeq 0.469\,e^{-2.127\bar n}$、$p_{X_t}\simeq 0.694\,e^{-2.076\bar n}$（$\bar n=2,4,6,8$ 处 $p_X$ 依次为 $8.20\times 10^{-3}$、$1.51\times 10^{-4}$、$1.93\times 10^{-6}$ 与 $3.06\times 10^{-8}$），与 Gouzien--Ruiz~\cite{Gouzien2023,Ruiz2025}基准 $0.50\,e^{-2\bar n}$ 高度定量一致。
+\item \textbf{指数抑制的含噪增量（零平台）：} 在现实噪声（$\kappa_1=10^{-3}\kappa_2, n_{\rm th}=0.02, \kappa_\phi=0.25\kappa_1$）与 $T=\kappa_2^{-1}$ 下，噪声诱发的增量斜率 $\Delta p_X^{\rm CX}/\kappa_1=(p_X^{\rm nz}-p_X^{\rm nf})/\kappa_1$ 随 $\bar n$ 指数坍缩：
+\begin{equation}
+\frac{\Delta p_X^{\rm CX}}{\kappa_1}\simeq 3.16\,e^{-1.982\bar n}
+=\begin{cases}
+1.104\times 10^{-3} & (\bar n=4),\\
+2.314\times 10^{-5} & (\bar n=6),\\
+3.986\times 10^{-7} & (\bar n=8),
+\end{cases}
+\label{eq:cx_nz}
+\end{equation}
+并在 $\bar n=4,6$ 的五点 $\kappa_1\in[0,10^{-2}]$ 扫描中证实严格线性。在\emph{完全相同的密度矩阵}上，原始码空间投影却始终锁死在 $\Delta p_X^{\rm raw}/\kappa_1=0.0770$、$0.0695$ 与 $0.0672$（$\bar n=4,6,8$）——恰为单模平衡泄漏平台的 2 倍（因双模同时贡献）——在 $\bar n=8$ 处制造出 $\mathbf{1.68\times 10^5\times}$ 的巨大伪影。
+\item \textbf{有限时间非绝热相位增量：} 跨越 $\bar n\in\{4,6,8\}$ 与 $T\in\{1,2,4\}$，无分裂实验室系仿真给出：
+\begin{align}
+p_{Z_c}^{\rm CX}&=\frac{C_Z^{\rm CX}}{\bar n T}+1.041\,\bar n(1+2n_{\rm th})\kappa_1 T, \label{eq:cx_pzc}\\
+p_{Z_t}^{\rm CX}&=0.496\,\bar n(1+2n_{\rm th})\kappa_1 T, \label{eq:cx_pzt}\\
+p_{Z_c Z_t}^{\rm CX}&=0.495\,\bar n(1+2n_{\rm th})\kappa_1 T, \label{eq:cx_pzczt}
+\end{align}
+其中实测非绝热系数 $C_Z^{\rm CX}=\bar n T p_{Z_c}^{\rm nf}$ 在 $T=1$ 处为 $0.1719$--$0.1771$，在 $\bar n\ge 6, T\ge 2$ 处趋近 $0.1842$——系统性高于领头阶解析值 $\pi^2/64=0.1542$~\cite{Guillaud2019,Ruiz2025} 达 $11\%$--$23\%$[图~\ref{fig:cx}(c)]。
+\item \textbf{双模 CX 包络优劣反转：} 在 $T=2$ 处，将方波角速率 $\dot\theta(t)$ 换为平滑 Hann 包络可令原始投影 $p_X^{\rm raw}$ 在 $\bar n=4$ 降低 $6.0\times$，在 $\bar n=6$ 骤降 $\mathbf{84\times}$（$4.79\times 10^{-4}\to 5.72\times 10^{-6}$）；然而在精确 Mirrahimi 读出下，Hann 反而使真实比特翻转在 $\bar n=4$ 恶化 $2.03\times$，在 $\bar n=6$ 恶化 $\mathbf{2.23\times}$（$6.53\times 10^{-7}\to 1.46\times 10^{-6}$），且使 $p_{Z_c}$ 恶化 $41\%$[图~\ref{fig:cx}(c) 插图]。
+\end{enumerate}
+
+\section{直接回路级 MWPM 译码验证与容错开销审计}
+\label{sec:qec}
+
+\subsection{从零构建的回路级 Blossom MWPM 仿真}
+
+为在不依赖外部经验拟合公式的前提下直接检验精确微观实验室系 CX Pauli 信道[式~\eqref{eq:cx_nf}--\eqref{eq:cx_pzczt}]与原始投影伪影在实际量子纠错译码器中的行为，我们针对距离为 $d$ 的一维相位翻转重复猫码（$d\in\{3,5,7,9\}$，$d$ 轮含噪伴随式提取加末轮无噪读出；完整回路故障传播细节见附录~\ref{app:qec}）从零编写了回路级 Pauli 故障仿真器与精确 Blossom 最小权重完美匹配（MWPM）译码器。每一周期依次执行辅助比特 $|+\rangle$ 态制备 $\mathcal P_{|+\rangle}$、两层 CNOT 操作 $\mathrm{CNOT}(A_j\to D_j)$ 与 $\mathrm{CNOT}(A_j\to D_{j+1})$（采用精确互斥的 $(I,Z_c,Z_t,Z_c Z_t)$ 与 $(X_c,X_t)$ 信道并计入等待数据比特的空闲故障）以及 $X$ 基辅助比特测量 $\mathcal M_X$。所有回路级 $Z$ 故障均具图结构（graph-like），因而在时空检测器误差模型（DEM）上的精确对数似然 Blossom MWPM 译码对 $Z_L$ 为最优译码；逻辑比特翻转 $p_{X_L}$ 则通过 CNOT 层的精确回路传播直接追踪。
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_p4_4_qec_mwpm_ldpc.png}
+\caption{直接回路级 MWPM 译码、Ruiz 校准硬件阈值与最小物理比特开销。(a) 由精确实验室系 CX Pauli 信道直接驱动的从零回路级 Blossom MWPM 蒙特卡洛（$d=3,5,7,9$，$d$ 周期，每点至多 $10^5$ 次采样；$\bar n=10, n_{\rm th}=0.02, \kappa_\phi=0.25\kappa_1$）：阈值交点 $(\kappa_1/\kappa_2)_{\rm th}=2.18\times 10^{-3}$（$\kappa_2/\kappa_1=459$）与我们独立复现的 Ruiz 表~I MWPM 阈值（$2.15\times 10^{-3}$，对比 Ruiz BP+OSD 的 $1/486=2.06\times 10^{-3}$）高度吻合。插图：在 $\bar n=8, \kappa_1=3\times 10^{-4}$ 处将原始投影伪影输入完全相同的译码器，在 $d=9$ 处将每周期 $p_L$ 虚高 $532\times$ 并逆转码距标度。(b) 每周期达到 $p_L<10^{-6}$（实心，$\bar n\le 10$）与 $p_L<10^{-9}$（斜线，$d_X=1$ 取 $\bar n\le 12$，$d_X=3$ 取 $\bar n\le 6$）所需的最小硬件比 $\kappa_2/\kappa_1$。(c) 真实最小每逻辑比特物理猫比特数 $N_{\rm cat}/k$ 随 $\kappa_2/\kappa_1$ 的变化：在 $\kappa_2/\kappa_1=10^4$（$p_L\le 10^{-6}$）处，Ruiz qLDPC 仅需 $6.0$--$7.6$ 个猫比特/逻辑比特，远低于 Virtual-$Z$ 重复码（$13$）、回路级物理 $Z$ 重复码（$33$）、非对称表面码（$65$）及各向同性表面码（$\epsilon=10^{-3}$ 下 $337$~\cite{Ruiz2025}）。}
+\label{fig:qec}
+\end{figure*}
+
+图~\ref{fig:qec}(a) 总结了三项直接回路级发现：
+\begin{enumerate}
+\item \textbf{独立复现 Ruiz 等人（2025）表~I 阈值：} 将理想化 Ruiz 表~I 猫模型（$\bar n=11, n_{\rm th}=0, C_Z=\pi^2/64, T_{\rm CX}=T_{\rm prep}=T_{\rm meas}=\kappa_2^{-1}$）输入我们的 MWPM 仿真器，在 $\kappa_1/\kappa_2=2.0\times 10^{-3}$（$d=3,5,7,9$ 对应 $p_{Z_L}^{\rm tot}=0.103, 0.098, 0.097, 0.091$）与 $2.4\times 10^{-3}$（$0.132, 0.138, 0.147, 0.159$）之间呈现清晰的阈值交点 $(\kappa_1/\kappa_2)_{\rm th}^{\rm MWPM}=2.15\times 10^{-3}$（$\kappa_2/\kappa_1\simeq 465$），与 Ruiz 的 BP+OSD 拟合参数 $B=486$（$\kappa_1/\kappa_2=2.06\times 10^{-3}$）相差仅 $4\%$（且如预期 MWPM 略优于 BP+OSD）。
+\item \textbf{译码器中的微观实验室系 CX 信道：} 将理想化公式替换为 $\bar n=10, n_{\rm th}=0.02, \kappa_\phi=0.25\kappa_1$ 下的精确实验室系含噪 CX 信道（$C_Z^{\rm CX}=0.176, \alpha_{Z_c}=1.041, \alpha_{Z_t}=0.496, \alpha_{Z_c Z_t}=0.495$），得到回路级阈值交点 $(\kappa_1/\kappa_2)_{\rm th}^{\rm lab}=2.18\times 10^{-3}$（$\kappa_2/\kappa_1\simeq 459$），证实 $+14\%$ 的非绝热相位增量与 $2\%$ 热布居仅温和微调重复码阈值，同时保持陡峭的指数级码距抑制（在 $\kappa_1/\kappa_2=3\times 10^{-4}$ 处从 $d=3$ 到 $d=9$，$p_{Z_L}^{\rm tot}$ 下降 $128\times$，每周期 $p_{X_L}^{\rm cyc}=9.74\times 10^{-9}$）。
+\item \textbf{译码器级原始投影陷阱实证：} 在 $\bar n=8, \kappa_1/\kappa_2=3\times 10^{-4}$（$\kappa_2/\kappa_1=3333$）与 $d=9$ 处，精确 Mirrahimi 读出信道达到每周期 $p_L=8.38\times 10^{-7}$（已低于 $10^{-6}$）。将原始投影伪影（每次 CNOT $g_0^{\rm raw}\simeq 0.068$，空闲 $0.0334$）送入\emph{完全相同的译码器}，会使 $p_L$ 暴涨 $\mathbf{532\times}$ 至 $4.46\times 10^{-4}$/周期，并导致 $p_L$ 随码距反常\emph{上升}（$d=5\to 9$：$3.10\times 10^{-4}\to 4.46\times 10^{-4}$）[图~\ref{fig:qec}(a) 插图]。
+\end{enumerate}
+
+\subsection{Ruiz 校准硬件阈值与最小物理比特开销}
+
+为在平等基础上比较一维重复码（$d\le 25, N_{\rm cat}/k=2d-1$）、非对称 $d_X=3$ 矩形表面码（$N_{\rm cat}/k=2d_X d_Z-1$）以及 Ruiz 等人~\cite{Ruiz2025}的二维局域权 4 元胞自动机相位翻转 LDPC 码族，我们将相位翻转抑制率严格校准至 Ruiz 表~I 与附录~A 的回路级拟合公式（已验证复现 Ruiz 基准误差 $<2\%$：在 $\bar n=11, n_{\rm th}=0, \kappa_1/\kappa_2=10^{-4}$ 下，$d=11$ 重复码给出 $2.74\times 10^{-9}$ 对比文献 $2.8\times 10^{-9}$，$d=22$ LDPC 给出 $6.41\times 10^{-10}$ 对比文献 $6.4\times 10^{-10}$）：
+\begin{equation}
+p_{Z_L}^{\rm cyc}=A\!\left[B\!\left(\frac{\bar n}{11}\right)^{0.86}(1+2n_{\rm th})\frac{\kappa_1}{\kappa_2}\right]^{C\lfloor (d+1)/2\rfloor},
+\label{eq:ruiz_cal}
+\end{equation}
+其中一维重复码取 $(A,B,C)=(0.07,486,0.94)$，权 4 LDPC 与 $d_X=3$ 表面码取 $(0.10,1613,0.94)$，严格强制低于阈值运行条件（$B(\bar n/11)^{0.86}(1+2n_{\rm th})\kappa_1/\kappa_2<1$），并与越垒收敛的实验室系 CX 及空闲比特翻转率合并。至关重要的是，在每一个硬件比 $\kappa_2/\kappa_1$ 处，我们在所有可行 $(\bar n, d\text{ 或码型})$ 上最小化\emph{真实物理猫比特开销} $N_{\rm cat}/k$，而非简单选取最小 $p_L$ 工作点（后者会人为产生非单调开销台阶）。
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{现实噪声（$n_{\rm th}=0.02, \kappa_\phi=0.25\kappa_1, T_{\rm CX}=\kappa_2^{-1}$）下各架构的硬件阈值（$\kappa_2/\kappa_1$）与每逻辑比特最小物理猫比特开销 $N_{\rm cat}/k$（严格校准至 Ruiz 等人~\cite{Ruiz2025}表~I 与附录~A）。“---”表示该硬件比下不可行。}
+\label{tab:arch}
+\begin{tabular}{lccccc}
+\toprule
+容错架构 & $\kappa_2/\kappa_1\,(10^{-6})$ & $\kappa_2/\kappa_1\,(10^{-9})$ & $N_{\rm cat}/k\,(3\times 10^3)$ & $N_{\rm cat}/k\,(10^4)$ & $N_{\rm cat}/k\,(3\times 10^4)$ \\
+\midrule
+\multicolumn{6}{l}{\emph{目标：每逻辑比特每周期 $p_L\le 10^{-6}$（$\bar n\le 10$）}} \\
+物理 $Z(\pi)$+重复码 (原始投影伪影) & $4.85\times 10^5$ & 不可达 & --- & --- & --- \\
+物理 $Z(\pi)$+重复码 (精确不变量)   & $4.11\times 10^3$ & 不可达 & --- & $33\;(10,d{=}17)$ & $21\;(10,d{=}11)$ \\
+Virtual-$Z$+CX+1D 重复码 ($d\le 25$) & $1.16\times 10^3$ & $2.64\times 10^3$ & $25\;(10,d{=}13)$ & $13\;(10,d{=}7)$ & $9.0\;(10,d{=}5)$ \\
+Virtual-$Z$+CX+Ruiz qLDPC$^*$       & $4.58\times 10^3$ & $1.10\times 10^4$ & --- & $6.0\;(10,d{=}16)^*$ & $4.0\;(10,d{=}9)^*$ \\
+Virtual-$Z$+CX+非对称表面码 ($d_X{=}3$) & $2.56\times 10^3$ & $4.62\times 10^3$ & $137\;(6,d_Z{=}23)$ & $65\;(6,d_Z{=}11)$ & $41\;(6,d_Z{=}7)$ \\
+\midrule
+\multicolumn{6}{l}{\emph{目标：每逻辑比特每周期 $p_L\le 10^{-9}$（$d_X=1$ 取 $\bar n\le 12$；$d_X=3$ 取 $\bar n\le 10$）}} \\
+Virtual-$Z$+CX+1D 重复码 ($d\le 25$) & --- & $2.64\times 10^3$ & $45\;(12,d{=}23)$ & $25\;(12,d{=}13)$ & $17\;(12,d{=}9)$ \\
+Virtual-$Z$+CX+Ruiz qLDPC$^*$       & --- & $1.10\times 10^4$ & --- & ---$^\dagger$ & $6.0\;(12,d{=}16)^*$ \\
+Virtual-$Z$+CX+非对称表面码 ($d_X{=}3$) & --- & $4.62\times 10^3$ & --- & $113\;(8,d_Z{=}19)$ & $77\;(8,d_Z{=}13)$ \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize $^*$表~I 周期边界基础码 $[119,34,16]$（$6.0$ 猫/逻辑比特）与 $[55,22,9]$（$4.0$ 猫/逻辑比特）；显式开放边界平面 $[429,100,22]$ 芯片（$429$ 数据 + $329$ 辅助 = $758$ 个猫比特~\cite{Ruiz2025}）在 $\kappa_2/\kappa_1=4.58\times 10^3$（$p_L\le 10^{-6}, \bar n=8$）与 $1.10\times 10^4$（$p_L\le 10^{-9}, \bar n=12$）实现 $7.58$ 猫/逻辑比特。$^\dagger$在 $10^4$ 处略低于阈值；于 $\kappa_2/\kappa_1=1.10\times 10^4$（$\bar n=12$）处即达到 $7.58$ 猫/逻辑比特。
+\end{flushleft}
+\end{table*}
+
+表~\ref{tab:arch} 与图~\ref{fig:qec}(b)--(c) 揭示了三个决定性的架构区间：
+\begin{enumerate}
+\item \textbf{$p_L\le 10^{-6}$ 下的阈值与开销权衡：} 通过 Virtual-$Z$ 消除物理 $Z(\pi)$ 门，使一维重复码阈值较回路级物理 $Z$ 降低 $3.5\times$（$4.11\times 10^3\to 1.16\times 10^3$），并使 $\kappa_2/\kappa_1=10^4$ 处的硬件开销缩减 $2.5\times$（$33\to 13$ 猫/逻辑比特）。由于权 4 稳定子的相位阈值严苛 $3.3\times$（$B=1613$ 对比 $486$），一维重复码更早进入 $p_L<10^{-6}$ 区间（$\kappa_2/\kappa_1\in[1.16\times 10^3, 4.58\times 10^3]$）；一旦 $\kappa_2/\kappa_1\ge 4.58\times 10^3$，平面 $[429,100,22]$ qLDPC 码便将硬件开销骤降至每逻辑比特 $\mathbf{7.58}$ 个猫比特（$10^4$ 处周期边界 $[119,34,16]$ 更低至 $6.0$），较各向同性表面码基准（$\epsilon=10^{-3}, p_L=10^{-8}$ 下 $337$ 比特~\cite{Ruiz2025}）缩减 $\mathbf{44\times}$。
+\item \textbf{$p_L\le 10^{-9}$ 处的非绝热 CNOT 比特翻转天花板：} 因越垒收敛后的无噪 CX 比特翻转遵循 $p_X^{\rm CX}(T=1)\simeq 0.58\,e^{-2.09\bar n}$，任何 $d_X=1$ 码在 $T_{\rm CX}=\kappa_2^{-1}$ 与 $\bar n\le 10$ 下均无法突破 $p_L<10^{-9}$（$p_X^{\rm CX}\approx 4.8\times 10^{-10}$，再乘以每逻辑周期 $2(d-1)$ 次 CNOT）。因此达到算法级 $10^{-9}$ 必须满足以下之一：将光子数提至 $\bar n\ge 11$--$12$（与 R\'eglade 等人~\cite{Reglade2024}已展示的 $\bar n\approx 11$ 实验区间一致，此时一维重复码在 $2.64\times 10^3$、平面 qLDPC 在 $1.10\times 10^4$ 以 $7.58$ 猫/逻辑比特达标）、延长 $T_{\rm CX}$，或转用 $d_X=3$ 非对称表面码（在 $\bar n=6, \kappa_2/\kappa_1=4.62\times 10^3$ 即可突破 $10^{-9}$，代价是 $113$--$249$ 猫/逻辑比特）。
+\item \textbf{架构评估对读出伪影的高度脆弱性：} 对比表~\ref{tab:arch} 第 1 行与第 2 行足以凸显精确读出的必要性——原始码空间投影将推断出的 $p_L<10^{-6}$ 阈值恶化逾两个数量级（$4.11\times 10^3\to 4.85\times 10^5$），错误地将耗散猫纠错描绘为远离近期硬件路线图。
+\end{enumerate}
+
+\section{讨论、局限与结论}
+\label{sec:discussion}
+
+我们的多层级审计为可信赖的猫比特数值仿真确立了一条四点核查清单：（i）采用远超相干态泊松尾判据的 Fock 截断（单模慢特征模需 $N_F\ge\bar n+8\sqrt{\bar n+1}+24$）；（ii）采用精确 Mirrahimi 守恒可观测量读出 $J_P$（或显式无噪弛豫回落），严禁使用原始或迹归一化码空间投影；（iii）对越垒收敛的双模 CX 比特翻转强制要求宇称自适应移位 Fock 控制模维数 $q_c\ge\bar n+3$；（iv）凡出现 $\eta_{\rm ad}=4\sqrt{\bar n}g_2/\kappa_b\gtrsim 0.5$ 或寄生交叉 Kerr $\chi_{ab}\gtrsim\kappa_2^{\rm eff}$ 时，必须进行显式双模存储--缓冲交叉核验。
+
+若干物理局限界定了自然的后续研究方向。首先，我们在 $\bar n=11$--$12$ 处的架构估计系由越垒收敛的 $\bar n\le 8$ CX 指数标度律外推而得；在 $\bar n\gtrsim 11$ 的真实超导硬件中，高阶多光子加热、寄生自 Kerr 以及第~\ref{sec:mb}~节揭示的原点失谐缓冲交叉 Kerr（$\chi_{ab}(n_a-\bar n)n_b$）可能诱发非绝热饱和或混沌爆发~\cite{Ferrari2026}，从而最终限制可用 $\bar n$ 上限，或推动压缩增强稳定化~\cite{Rousseau2026}与 QND 测量原语~\cite{Vuillot2026}的应用。其次，虽然一维重复码阈值已由从零构建的回路级 Blossom MWPM 译码器直接验证，权 4 qLDPC 曲线仍依托 Ruiz 等人~\cite{Ruiz2025}经验证的 BP+OSD 标度律；将精确微观实验室系 CX Pauli 信道直接接入完整二维 qLDPC BP+OSD 蒙特卡洛译码，并计入非 Clifford 魔术态蒸馏开销，仍是重要的工程细化工作。
+
+综上所述，剥离读出投影与移位 Fock 截断伪影后，耗散猫比特容错的物理图景变得清晰而定量自洽：纯双光子耗散（$K=0$）结合 Virtual-$Z$ 编译、方波包络保偏置 CX 门与二维局域权 4 LDPC 外码，使 $p_L\le 10^{-6}$--$10^{-9}$ 稳稳落入 $\kappa_2/\kappa_1\sim 1.2\times 10^3$--$1.1\times 10^4$ 的硬件路线图之内，且每逻辑比特仅需不足 $8$ 个物理猫比特。
+
+\section*{声明、AI 协作披露与可复现性}
+本文作为一份独立开源技术笔记与可复现数值基准报告公开发布，旨在为从事玻色量子纠错与耗散猫比特研究的专业学者提供数值核查思路、基准数据与开源参考工具。本项目由非相关专业背景的独立爱好者“碳基小模型”发起并统筹方向，协同 AI 模型 Gemini Neon 与 DeepSeek-V4.1-Flash 1214 完成微扰解析推导、主方程与 Blossom MWPM 数值仿真、图表制作及中英文撰写。复现本文全部表格与插图所需的仿真代码、汇总基准数据集（\texttt{results\_round4\_paper4\_pub.json}）及绘图脚本均完整收录于配套 GitHub/Zenodo 开源归档中，诚挚欢迎领域内学者独立运行核验与批评指正。
+
+\appendix
+\numberwithin{equation}{section}
+
+\section{平衡态泄漏与迹归一化偏差的微扰推导}
+\label{app:leakage}
+
+在围绕 $|+\alpha\rangle$ 势阱的位移绘景 $D^\dagger(\alpha)aD(\alpha)=\alpha+\tilde a$ 下，双光子跃迁算符化为 $a^2-\alpha^2=2\alpha\tilde a+\tilde a^2$。在 $1/\bar n$ 领头阶，胞内稳定化主方程为 $\mathcal L_{\rm stab}\approx 4\bar n\kappa_2\mathcal D[\tilde a]$，给出由 $|\psi_1^+\rangle=D(\alpha)|1\rangle$ 回到 $|\alpha\rangle$ 的冷却速率 $\Gamma_{1\to 0}=4\bar n\kappa_2$。将噪声算符变换至同一位移绘景：
+\begin{align}
+a^\dagger a &= \bar n + \alpha(\tilde a+\tilde a^\dagger) + \tilde a^\dagger\tilde a, \\
+a^\dagger &= \alpha + \tilde a^\dagger.
+\end{align}
+作用于 $|\alpha\rangle=D(\alpha)|0\rangle$ 时，跃迁至 $|\psi_1^+\rangle$ 的领头阶脱码通道分别为 $\sqrt{\kappa_\phi}\,\alpha\tilde a^\dagger$（速率 $\bar n\kappa_\phi$）与 $\sqrt{\kappa_1 n_{\rm th}}\,\tilde a^\dagger$（速率 $\kappa_1 n_{\rm th}$）；而单光子损耗 $\mathcal D[\alpha+\tilde a]$ 湮灭 $D(\alpha)|0\rangle$（仅留纯退相干相移），不产生一阶泄漏。$|\alpha\rangle$ 与 $|\psi_1^+\rangle$ 间的细致平衡即得 $p_{\rm leak}^{\rm eq}=(\bar n\kappa_\phi+\kappa_1 n_{\rm th})/(4\bar n\kappa_2)$[式~\eqref{eq:pleak_eq}]。
+
+现将任意末态分解为码空间块与正交泄漏块 $\rho(T)=P_{\rm code}\rho P_{\rm code}+Q\rho Q+\text{非对角项}$，记 $p_{\rm leak}=\mathrm{Tr}[Q\rho]$、码块布居 $p_0^{\rm code}=\langle 0_L|\rho|0_L\rangle$ 与 $p_1^{\rm code}=\langle 1_L|\rho|1_L\rangle$（$p_0^{\rm code}+p_1^{\rm code}=1-p_{\rm leak}$），并记泄漏态最终弛豫入 $|1_L\rangle$ 的精确条件概率 $q_1=\mathrm{Tr}[J_{1_L} Q\rho Q]/p_{\rm leak}$（其中 $J_{1_L}=(J_I-J_Z)/2$）。直接对照三种估计量可得：
+\begin{align}
+p_X^{\rm inv} &= p_1^{\rm code} + q_1\,p_{\rm leak}, \label{eq:exact_decomp}\\
+p_X^{\rm raw} &= p_1^{\rm code} + \tfrac12\,p_{\rm leak}
+= p_X^{\rm inv} + (\tfrac12 - q_1)\,p_{\rm leak}, \label{eq:raw_bias}\\
+p_X^{\rm norm} &= \frac{p_1^{\rm code}}{1-p_{\rm leak}}
+= \frac{p_X^{\rm inv} - q_1\,p_{\rm leak}}{1-p_{\rm leak}}. \label{eq:norm_bias}
+\end{align}
+由于胞内激发态绝大多数弛豫回自身势阱（$q_1\ll\frac12$，例如 $\bar n=8$ 时 $D(\alpha)|1\rangle$ 对应 $q_1=1.1\times 10^{-7}$），式~\eqref{eq:raw_bias} 直接解释了为何 $p_X^{\rm raw}$ 承受加性 $+\frac12 p_{\rm leak}$ 平台。反之，在受驱或含噪演化中，越垒翻转轨迹会瞬态途经激发子空间（$Q\rho Q$），使 $q_1 p_{\rm leak}$ 占据真实比特翻转 $p_X^{\rm inv}$ 的显著份额（$15\%$--$57\%$）；式~\eqref{eq:norm_bias} 随之立即证明凡满足 $q_1>p_X^{\rm inv}$ 必有 $p_X^{\rm norm}<p_X^{\rm inv}$，精确解释了表~\ref{tab:four_protocols} 中的系统性乐观低估偏差。
+
+\section{原点势垒完备性证明与无分裂实验室系混合 CX 张量缩并}
+\label{app:sfb}
+
+对控制模，我们在大参考 Fock 空间 $N_{\rm full}\ge\max(40,\lceil\bar n+8\sqrt{\bar n+1}+20\rceil)$ 内，对 $k=0,1,\dots,q_c-1$ 的偶、奇宇称位移 Fock 矢量做 Gram--Schmidt 正交化（QR 分解）构造宇称自适应移位 Fock 基 $V_{q_c}=[V_e,V_o]\in\mathbb C^{N_{\rm full}\times 2q_c}$：
+\begin{align}
+|e_k\rangle &\propto D(\alpha)|k\rangle + (-1)^k D(-\alpha)|k\rangle, \nonumber\\
+|o_k\rangle &\propto D(\alpha)|k\rangle - (-1)^k D(-\alpha)|k\rangle.
+\end{align}
+由于 Fock 真空 $|0\rangle$ 严格具有偶光子数宇称，恒有 $\langle o_k|0\rangle=0$ 且 $\langle 0|D(\alpha)|k\rangle=(-1)^k\langle 0|D(-\alpha)|k\rangle=e^{-\bar n/2}(-\alpha)^k/\sqrt{k!}$。定义以 $D(\alpha)|k\rangle+(-1)^k D(-\alpha)|k\rangle$ 为列向量的未归一化偶宇称矩阵 $E_{q_c}$，则原点态 $|0\rangle$ 投影到 $\mathrm{span}(V_{q_c})$ 的精确模方为
+\begin{equation}
+C_0(q_c,\bar n) = \|V_{q_c}^\dagger|0\rangle\|^2 = \mathbf{v}_0^\dagger (E_{q_c}^\dagger E_{q_c})^{-1} \mathbf{v}_0,
+\label{eq:c0_gram}
+\end{equation}
+其中 $(\mathbf{v}_0)_k=2e^{-\bar n/2}(-\alpha)^k/\sqrt{k!}$。在无交叠极限 $(E_{q_c}^\dagger E_{q_c})\to 2\mathbb I$ 下，式~\eqref{eq:c0_gram} 对小 $Q$ 退化为 $2Q(q_c,\bar n)$，并在 Gram 交叠将双势阱于原点附近（$k\approx\bar n$）耦合时平滑饱和至 $1$。直接计算式~\eqref{eq:c0_gram} 得 $\bar n=2,4,6,8,10,12$ 对应 $C_0\ge 0.99$ 的最小截断为 $q_c=4,6,9,11,13,15$，从而证明式~\eqref{eq:sfb_rule}。
+
+在混合基 $(2q_c)\times N_t$ 下，批量 $K=6$ 个双模密度算符 $R$ 以连续五维 \texttt{complex128} 张量 $(K, d_c, N_t, N_t, d_c)$ 存储。控制模左/右乘缩并映射为零拷贝批量 BLAS \texttt{zgemm} 调用；目标模算符 $b^2, b, n_b$ 通过对角/移位切片直接作用，避免构造稠密 $N_t^2\times N_t^2$ 超算符；所有有效哈密顿反对易项合并整理，使每次右端求值仅执行一次厄米共轭转置。时间积分采用无分裂四阶 Runge--Kutta，步长按谱半径校准为 $h=\min(0.01,T/40,2.0/\lambda_{\rm tot})$，经核验在全部 48 组算例中维持 $\mathrm{Tr}\,\rho=1$ 精度优于 $3.3\times 10^{-6}$。
+
+\section{回路级重复猫码故障传播与 Blossom MWPM 构造}
+\label{app:qec}
+
+在距离 $d$ 的重复猫码存储器仿真器（第~\ref{sec:qec}~节）中，数据比特 $\{D_0,\dots,D_{d-1}\}$ 与辅助比特 $\{A_0,\dots,A_{d-2}\}$ 稳定 $X_j X_{j+1}$，逻辑算符为 $X_L=X_0$ 与 $Z_L=\prod_{i=0}^{d-1} Z_i$。每轮伴随式提取周期 $r\in\{0,\dots,d-1\}$ 包含四层操作：
+\begin{enumerate}
+\item \emph{制备层}（$T_{\rm prep}=\kappa_2^{-1}$）：辅助比特制备于 $|+\rangle$（伴随 $Z$ 错误率 $p_{\rm prep}$）；全部 $d$ 个数据比特空闲（$p_{\rm idle,p}^Z, p_{\rm idle,p}^X$）。
+\item \emph{CNOT 第 1 层}（$T_{\rm CX}=\kappa_2^{-1}$）：对 $j=0,\dots,d-2$ 执行 $\mathrm{CNOT}(A_j\to D_j)$，注入互斥 $(Z_c, Z_t, Z_c Z_t)$ 错误概率 $(p_{Z_c}, p_{Z_t}, p_{Z_c Z_t})$ 与比特翻转 $(p_{X_c}, p_{X_t})$；$D_{d-1}$ 空闲。
+\item \emph{CNOT 第 2 层}（$T_{\rm CX}=\kappa_2^{-1}$）：对 $j=0,\dots,d-2$ 执行 $\mathrm{CNOT}(A_j\to D_{j+1})$；$D_0$ 空闲。
+\item \emph{测量层}（$T_{\rm meas}=\kappa_2^{-1}$）：$X$ 基辅助比特测量（翻转概率 $p_{\rm meas}$）；全部 $d$ 个数据比特空闲。
+\end{enumerate}
+在 CNOT 共轭变换（$Z_t\to Z_c Z_t, X_c\to X_c X_t$）下，任意单个回路级 $Z$ 故障至多触发两个时空检测器 $D_{j,r}=s_j^{(r)}\oplus s_j^{(r-1)}$（包含第 1 层后 $Z_t$ 与第 2 层后 $Z_c Z_t$ 产生的时空对角边）。独立并行边概率按 $p_{12}=p_1(1-p_2)+p_2(1-p_1)$ 合成，以赋予精确对数似然边权 $w_e=\ln[(1-p_e)/p_e]$。全对最短路径与逻辑可观测量宇称经 Dijkstra 算法预计算，每次蒙特卡洛抽样以精确 Blossom MWPM 译码（$\le 4$ 个点亮检测器采用 $O(1)$ 穷举精确匹配，$\ge 5$ 个时采用带克隆边界节点的 \texttt{networkx.min\_weight\_matching}）。在 $X$ 扇区中，第 1 层后的 $X_c$ 经第 2 层传播至 $D_{j+1}$（翻转 $Z_L$），而第 1 层前的 $X_c$ 产生 $X_{D_j}X_{D_{j+1}}$（与 $Z_L$ 对易），第 2 层后的 $X_c$ 则留在辅助比特上；每周期精确逻辑比特翻转概率由全部奇宇称 $X$ 故障信道的传播乘积直接算出。
+
+\begin{thebibliography}{99}
+
+\bibitem{Mirrahimi2014} M. Mirrahimi, Z. Leghtas, V. V. Albert, S. Touzard, R. J. Schoelkopf, L. Jiang, and M. H. Devoret, Dynamically protected cat-qubits: a new paradigm for universal quantum computation, New J. Phys. \textbf{16}, 045014 (2014), arXiv:1312.2017.
+
+\bibitem{Leghtas2015} Z. Leghtas, S. Touzard, I. M. Pop, A. Kou, B. Vlastakis, A. Petrenko, K. M. Sliwa, A. Narla, S. Shankar, M. J. Hatridge, M. Reagor, L. Frunzio, R. J. Schoelkopf, M. Mirrahimi, and M. H. Devoret, Confining the state of light to a quantum manifold by engineered two-photon loss, Science \textbf{347}, 853 (2015), arXiv:1412.4633.
+
+\bibitem{Lescanne2020} R. Lescanne, M. Villiers, T. Peronnin, A. Sarlette, M. Delbecq, B. Huard, T. Kontos, M. Mirrahimi, and Z. Leghtas, Exponential suppression of bit-flips in a qubit encoded in an oscillator, Nat. Phys. \textbf{16}, 509 (2020), arXiv:1907.11729.
+
+\bibitem{Reglade2024} U. R\'eglade \emph{et al.}, Quantum control of a cat-qubit with bit-flip times exceeding ten seconds, Nature \textbf{629}, 778 (2024), arXiv:2307.06617.
+
+\bibitem{Putterman2025a} H. Putterman \emph{et al.}, Preserving phase coherence and linearity in cat qubits with exponential bit-flip suppression, Phys. Rev. X \textbf{15}, 011070 (2025), arXiv:2409.17556.
+
+\bibitem{Guillaud2019} J. Guillaud and M. Mirrahimi, Repetition Cat Qubits for Fault-Tolerant Quantum Computation, Phys. Rev. X \textbf{9}, 041053 (2019), arXiv:1904.09474.
+
+\bibitem{Chamberland2022} C. Chamberland \emph{et al.}, Building a fault-tolerant quantum computer using concatenated cat codes, PRX Quantum \textbf{3}, 010329 (2022), arXiv:2012.04108.
+
+\bibitem{Gouzien2023} \'E. Gouzien, D. Ruiz, F.-M. Le R\'egent, J. Guillaud, and N. Sangouard, Performance Analysis of a Repetition Cat Code Architecture: Computing 256-bit Elliptic Curve Logarithm in 9 Hours with 126\,133 Cat Qubits, Phys. Rev. Lett. \textbf{131}, 040602 (2023), arXiv:2302.06639.
+
+\bibitem{Putterman2025b} H. Putterman \emph{et al.}, Hardware-efficient quantum error correction via concatenated bosonic qubits, Nature \textbf{638}, 927 (2025), arXiv:2409.13025.
+
+\bibitem{Ruiz2025} D. Ruiz, J. Guillaud, A. Leverrier, M. Mirrahimi, and C. Vuillot, LDPC-cat codes for low-overhead quantum computing in 2D, Nat. Commun. \textbf{16}, 1040 (2025), arXiv:2401.09541.
+
+\bibitem{Bravyi2024} S. Bravyi, A. W. Cross, J. M. Gambetta, D. Maslov, P. Rall, and T. J. Yoder, High-threshold and low-overhead fault-tolerant quantum memory, Nature \textbf{627}, 778 (2024), arXiv:2308.07915.
+
+\bibitem{Grimm2020} A. Grimm, N. E. Frattini, S. Puri, S. O. Mundhada, S. Touzard, M. Mirrahimi, S. M. Girvin, S. Shankar, and M. H. Devoret, The Kerr-Cat Qubit: Stabilization, Readout, and Gates, Nature \textbf{584}, 205 (2020), arXiv:1907.12131.
+
+\bibitem{Gautier2022} R. Gautier, A. Sarlette, and M. Mirrahimi, Combined Dissipative and Hamiltonian Confinement of Cat Qubits, PRX Quantum \textbf{3}, 020339 (2022), arXiv:2112.05545.
+
+\bibitem{Frattini2024} N. E. Frattini \emph{et al.}, The squeezed Kerr oscillator: spectral kissing and phase-flip robustness, Phys. Rev. X \textbf{14}, 031040 (2024), arXiv:2209.03934.
+
+\bibitem{Hajr2024} A. Hajr \emph{et al.}, High-Coherence Kerr-cat qubit in 2D architecture, Phys. Rev. X \textbf{14}, 041049 (2024), arXiv:2404.16697.
+
+\bibitem{Su2025} Q. Su, R. G. Corti\~nas, J. Venkatraman, and S. Puri, Unraveling the switching dynamics in a quantum double-well potential, Phys. Rev. A \textbf{112}, 042202 (2025), arXiv:2501.00209.
+
+\bibitem{Puri2020} S. Puri \emph{et al.}, Bias-preserving gates with stabilized cat qubits, Sci. Adv. \textbf{6}, eaay5901 (2020), arXiv:1905.00450.
+
+\bibitem{Xu2022} Q. Xu, J. K. Iverson, F. G. S. L. Brand\~ao, and L. Jiang, Engineering fast bias-preserving gates on stabilized cat qubits, Phys. Rev. Research \textbf{4}, 013082 (2022), arXiv:2105.13908.
+
+\bibitem{Gautier2023} R. Gautier, M. Mirrahimi, and A. Sarlette, Designing High-Fidelity Zeno Gates for Dissipative Cat Qubits, PRX Quantum \textbf{4}, 040316 (2023), arXiv:2303.00760.
+
+\bibitem{Rousseau2026} R. Rousseau \emph{et al.}, Enhancing dissipative cat qubit protection by squeezing, Nat. Commun. (2026), arXiv:2502.07892.
+
+\bibitem{Dubovitskii2024} K. S. Dubovitskii, Bit-flip errors in dissipative cat qubits: second-order perturbation theory, arXiv:2407.17299 (2024).
+
+\bibitem{Carde2026} L. Carde, R. Gautier, N. Didier, A. Petrescu, J. Cohen, and M. Mirrahimi, Non-perturbative switching rates in bistable open quantum systems: from driven Kerr oscillators to dissipative cat qubits, Phys. Rev. Lett. \textbf{136}, 100402 (2026), arXiv:2507.18714.
+
+\bibitem{Ferrari2026} F. Ferrari, J. Cohen, V. Savona, and F. Minganti, Bit flips, saturation, and quantum chaos in dissipative cat qubits, arXiv:2605.24100 (2026).
+
+\bibitem{Vuillot2026} C. Vuillot, D. Ruiz, J. Guillaud, and M. Mirrahimi, Quantum non-demolition measurements as a practical primitive for fault-tolerant computation against biased noise, arXiv:2605.24262 (2026).
+
+\bibitem{LeRegent2023} F.-M. Le R\'egent and P. Rouchon, Adiabatic elimination for composite open quantum systems: reduced model formulation and numerical simulations, arXiv:2303.05089 (2023).
+
+\end{thebibliography}
+
+\end{document}

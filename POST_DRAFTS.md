@@ -12,7 +12,7 @@
 
 先坦诚交代背景：本人（网名“碳基小模型”）并非量子物理科班学者，纯粹出于对玻色量子纠错的兴趣，与 AI 模型（Gemini Neon、DeepSeek-V4.1-Flash 1214）协作完成了一整套耗散猫比特（dissipative cat qubit）的主方程与回路级 MWPM 译码数值基准。因为非专业出身，我们不打算去走传统期刊投稿，而是把全部 **中英文技术笔记 PDF、主方程/MWPM 源码和 600 KB 汇总基准数据** 开源放在了 GitHub 与 Zenodo 上，纯粹希望能给一线做超导猫比特和量子纠错的老师、同学提供一点排查数值陷阱的参考思路，也诚挚欢迎专业同行运行脚本独立核验与指正。
 
-> **开源仓库与中英文完整 PDF**：https://github.com/3104373532-boop/cat-qubit-readout-barrier-benchmark
+> **开源仓库与中英文完整 PDF**：https://github.com/3104373532-boop/cat-qubit-readout-barrier-benchmark （CERN Zenodo 永久 DOI：https://doi.org/10.5281/zenodo.25469438 ）
 > 克隆后只需一行 `python verify_benchmark.py`（2 秒内跑完），即可现场复算核心定理与全部关键基准数据。
 
 我们在从单模主方程、双模存储–缓冲（Memory+Buffer）、实验室系双模保偏置 CNOT（CX）一直打通到回路级 Blossom MWPM 译码器的过程中，踩到了并定量拆解了**两类极容易中招的数值仿真陷阱**，以及一个**意外的双模缓冲器物理机制**：
@@ -63,7 +63,7 @@ $$C_0(q_c,\bar n) = \|V_{q_c}^\dagger|0\rangle\|^2 \ge 0.99 \iff q_c \ge \bar n 
 
 Hi everyone — full transparency up front: I'm an independent non-academic enthusiast (`碳基小模型`), and I collaborated with AI models (`Gemini Neon` and `DeepSeek-V4.1-Flash 1214`) to build an open, self-contained Python benchmark suite for noisy dissipative cat-qubit simulations. Sharing this openly as a technical note + reproducible repo in case the diagnostic checklist or reference data is helpful to anyone simulating cat gates (e.g., in QuTiP / Dynamiqs / custom solvers), and would love any feedback or sanity checks from practitioners!
 
-- **Repo & Bilingual Technical Note (PDF + Code + 600 KB JSON):** https://github.com/3104373532-boop/cat-qubit-readout-barrier-benchmark
+- **Repo & Bilingual Technical Note (PDF + Code + 600 KB JSON):** https://github.com/3104373532-boop/cat-qubit-readout-barrier-benchmark | **Zenodo DOI:** https://doi.org/10.5281/zenodo.25469438
 - **2-second check:** `python verify_benchmark.py` recomputes the analytical barrier theorem live and audits the saved benchmarks.
 
 **Three quantitative takeaways we noticed during the audit:**
@@ -86,4 +86,4 @@ Two sneaky simulation traps we quantified across 1-mode, explicit 2-mode memory�
 1) Readout trap: raw projection inflates n̄=8 errors by 10^4–10^5× (532× inside MWPM!), while trace-renormalization *underestimates* true bit flips by 15–57%. Exact Mirrahimi readout reverses envelope optimality (square beats Hann by 2.23× in CX).
 2) Shifted-Fock CX cutoff law: p_Zc converges at q_c=4, but true bit flips require spanning |0⟩ -> q_c ≥ n̄ + 3 (verified to n̄=8, q_c=12).
 
-Full PDFs (EN/ZH), code & 2s verification script: https://github.com/3104373532-boop/cat-qubit-readout-barrier-benchmark #BosonicCodes
+Full PDFs (EN/ZH), code & 2s verification script: https://github.com/3104373532-boop/cat-qubit-readout-barrier-benchmark | DOI: https://doi.org/10.5281/zenodo.25469438 #BosonicCodes

@@ -1,7 +1,10 @@
 # Readout-Projection Artifacts, Shifted-Fock Barrier Convergence, and Circuit-Level Error Benchmarks for Dissipative Cat Qubits
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25469438.svg)](https://doi.org/10.5281/zenodo.25469438)
+
 > **Open Technical Note & Reproducible Numerical Benchmark**
 > **Authors:** 碳基小模型 (Carbon-Based Small Model), Gemini Neon, DeepSeek-V4.1-Flash 1214
+> **Archival DOI (CERN Zenodo, v1.0.0):** [10.5281/zenodo.25469438](https://doi.org/10.5281/zenodo.25469438)
 > **Provenance & AI Disclosure:** This open technical note was initiated and directed by an independent non-academic contributor (`碳基小模型`), with analytical derivations, open-quantum-system master-equation solvers, Blossom MWPM simulations, figures, and manuscript drafting carried out collaboratively with AI models (`Gemini Neon` and `DeepSeek-V4.1-Flash 1214`). Every number, figure, and script is released openly so specialists in bosonic quantum error correction can independently run, verify, reproduce, or critique every claim.
 
 ---

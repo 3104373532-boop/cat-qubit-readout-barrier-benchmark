@@ -4,6 +4,7 @@ title: "Readout-Projection Artifacts, Shifted-Fock Barrier Convergence, and Circ
 type: dataset
 version: "1.0.0"
 date-released: "2026-12-21"
+doi: "10.5281/zenodo.25469438"
 repository-code: "https://github.com/3104373532-boop/cat-qubit-readout-barrier-benchmark"
 license: MIT
 authors:

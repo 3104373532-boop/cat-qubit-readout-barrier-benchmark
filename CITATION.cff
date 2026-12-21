@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you find these benchmarks, diagnostic checklists, or code useful, please cite this open technical note."
+title: "Readout-Projection Artifacts, Shifted-Fock Barrier Convergence, and Circuit-Level Error Benchmarks for Dissipative Cat Qubits (Open Technical Note & Reproducible Numerical Benchmark)"
+type: dataset
+version: "1.0.0"
+date-released: "2026-12-21"
+repository-code: "https://github.com/3104373532-boop/cat-qubit-readout-barrier-benchmark"
+license: MIT
+authors:
+  - name: "碳基小模型 (Carbon-Based Small Model)"
+    affiliation: "Independent Non-Academic Contributor"
+  - name: "Gemini Neon"
+    affiliation: "AI Collaborator"
+  - name: "DeepSeek-V4.1-Flash 1214"
+    affiliation: "AI Collaborator"
+keywords:
+  - dissipative cat qubits
+  - bosonic quantum error correction
+  - Mirrahimi conserved observables
+  - shifted-Fock basis
+  - bias-preserving CNOT
+  - minimum-weight perfect matching
+  - open quantum systems
+abstract: >-
+  Open technical note and reproducible numerical benchmark dissecting two widespread
+  simulation pitfalls in dissipative cat qubits: (1) readout-projection artifacts
+  (raw-projection leakage floor vs. trace-renormalization optimistic bias vs. exact
+  Mirrahimi conserved observables) across single-mode, explicit two-mode memory-buffer,
+  and laboratory-frame CX master equations, and (2) the analytical shifted-Fock
+  origin-barrier completeness law (q_c >= nbar + 3), propagated through a from-scratch
+  circuit-level Blossom MWPM decoder and Ruiz-calibrated overhead optimization.
